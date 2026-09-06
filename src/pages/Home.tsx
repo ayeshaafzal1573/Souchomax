@@ -24,14 +24,14 @@ const SERVICE_CATEGORIES = [
     name: 'Web & Digital Marketing',
     desc: 'Websites, SEO, and marketing support',
     to: '/web-marketing',
-    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800',
+    image: '/web-design.jpeg',
   },
   {
     icon: '🎨',
     name: 'Branding & Graphic Design',
     desc: 'Logo design, graphic design, brand identity',
     to: '/branding-design',
-    image: 'https://images.unsplash.com/photo-1626785774573-4b799315345d?w=800',
+    image: '/brand-and-graphics.jpeg',
   },
 ]
 
@@ -158,7 +158,7 @@ export default function Home() {
                 aria-hidden
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-ink-900/75" />
+              <div className="absolute inset-0 bg-gradient-to-t from-ink-900/90 via-ink-900/20 to-transparent" />
               <span className="relative text-3xl" aria-hidden>
                 {svc.icon}
               </span>
