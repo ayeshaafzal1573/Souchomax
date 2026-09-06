@@ -164,7 +164,11 @@ export default function Customize() {
         printLocationName: loc.name,
         originalFileUrl: e.fileUrl!,
         originalFileName: e.fileName ?? 'artwork',
-        previewImageUrl: e.fileUrl!,
+        // Cart/order thumbnails show the product's own photo, not the
+        // per-location mockup (often just a placeholder) or the raw
+        // uploaded artwork — originalFileUrl above still carries the
+        // artwork itself for admins to download.
+        previewImageUrl: product!.image_url ?? e.fileUrl!,
         placement: e.placement,
         feeSnapshot: loc.fee,
       }
@@ -177,13 +181,36 @@ export default function Customize() {
     setTimeout(() => navigate('/cart'), 800)
   }
 
+  const step = !usedLocations.length && !edit?.fileUrl ? 2 : !usedLocations.length ? 3 : 4
+  const STEPS = ['Choose Location', 'Upload Artwork', 'Position & Preview', 'Add to Cart']
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-      <Link to={`/product/${product.slug}`} className="text-sm font-medium text-brand-600 hover:underline">
-        ← Back to {product.name}
-      </Link>
-      <h1 className="mt-2 font-display text-3xl font-semibold text-ink-900">Design Your {product.name}</h1>
-      <p className="mt-1 text-sm text-ink-700">Upload your artwork, position it, and preview it before you order.</p>
+    <div className="bg-cream-50 py-10">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <Link to={`/product/${product.slug}`} className="text-sm font-medium text-brand-600 hover:underline">
+          ← Back to {product.name}
+        </Link>
+        <h1 className="mt-2 font-display text-3xl font-semibold text-ink-900">Design Your {product.name}</h1>
+        <p className="mt-1 text-sm text-ink-700">Upload your artwork, position it, and preview it before you order.</p>
+
+        {/* Step progress */}
+        <div className="mt-6 flex flex-wrap items-center gap-2 text-xs font-medium">
+          {STEPS.map((label, i) => (
+            <div key={label} className="flex items-center gap-2">
+              <span
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 ${
+                  i + 1 <= step ? 'bg-brand-600 text-white' : 'bg-ink-900/5 text-ink-700/60'
+                }`}
+              >
+                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-white/20 text-[10px]">
+                  {i + 1}
+                </span>
+                {label}
+              </span>
+              {i < STEPS.length - 1 && <span className="text-ink-900/20" aria-hidden>→</span>}
+            </div>
+          ))}
+        </div>
 
       {/* Print location tabs */}
       <div className="mt-6 flex flex-wrap gap-2">
@@ -364,6 +391,7 @@ export default function Customize() {
             <p className="text-center text-xs text-ink-700/60">Upload at least one design to continue.</p>
           )}
         </div>
+      </div>
       </div>
     </div>
   )

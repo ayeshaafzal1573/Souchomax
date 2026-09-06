@@ -1,12 +1,21 @@
 import { useMemo, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { useProduct } from '@/hooks/useProducts'
+import { useProduct, useProducts } from '@/hooks/useProducts'
 import { useCartStore } from '@/store/cartStore'
 import { resolveUnitPrice, nextTierMessage } from '@/lib/pricing'
+
+const FEATURES = [
+  'Premium quality materials',
+  'Secure payments',
+  'Satisfaction guarantee',
+  'Bulk order discounts',
+  'Real support if you need help',
+]
 
 export default function ProductDetail() {
   const { slug } = useParams()
   const { product, loading, error } = useProduct(slug)
+  const { products: related } = useProducts({ categorySlug: product?.category?.slug })
   const addItem = useCartStore((s) => s.addItem)
 
   const [size, setSize] = useState('')
@@ -52,8 +61,10 @@ export default function ProductDetail() {
   const tiers = product.price_tiers ?? []
   const price = resolveUnitPrice(baseUnitPrice, tiers, quantity)
   const tierMessage = nextTierMessage(tiers, quantity)
-
+  const onSale = product.compare_at_price != null && product.compare_at_price > price
   const outOfStock = selectedVariant ? selectedVariant.stock_qty <= 0 : false
+
+  const relatedProducts = related.filter((p) => p.id !== product.id).slice(0, 5)
 
   function handleAddToCart() {
     if (needsSelection || outOfStock) return
@@ -80,9 +91,52 @@ export default function ProductDetail() {
         <span className="text-ink-900">{product.name}</span>
       </nav>
 
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
-        <div>
-          <div className="aspect-square overflow-hidden rounded-2xl bg-ink-900/5">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[220px_1fr_1fr]">
+        {/* Related products sidebar */}
+        {relatedProducts.length > 0 && (
+          <aside className="order-3 lg:order-1">
+            <h2 className="mb-3 font-display text-sm font-bold uppercase tracking-wide text-ink-900">
+              You May Also Like
+            </h2>
+            <ul className="space-y-3">
+              {relatedProducts.map((p) => (
+                <li key={p.id}>
+                  <Link to={`/product/${p.slug}`} className="flex items-center gap-3 group">
+                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-ink-900/5">
+                      {p.image_url && <img src={p.image_url} alt={p.name} className="h-full w-full object-cover" />}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm text-ink-900 group-hover:text-brand-600">{p.name}</p>
+                      <p className="text-xs text-brand-600">${p.base_price.toFixed(2)}</p>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )}
+
+        {/* Gallery */}
+        <div className={relatedProducts.length > 0 ? 'order-1 lg:order-2' : 'order-1 lg:col-span-2 lg:max-w-lg'}>
+          <div className="relative aspect-square overflow-hidden rounded-2xl bg-ink-900/5">
+            {onSale && (
+              <span className="absolute left-3 top-3 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-brand-600 text-[10px] font-bold uppercase text-white">
+                Sale
+              </span>
+            )}
+            {mainImage && (
+              <a
+                href={mainImage}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="View full-size image"
+                className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-ink-900 hover:bg-white"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                </svg>
+              </a>
+            )}
             {mainImage && <img src={mainImage} alt={product.name} className="h-full w-full object-cover" />}
           </div>
           {gallery.length > 1 && (
@@ -102,11 +156,34 @@ export default function ProductDetail() {
           )}
         </div>
 
-        <div>
+        {/* Details */}
+        <div className="order-2 lg:order-3">
           <h1 className="font-display text-3xl font-semibold text-ink-900">{product.name}</h1>
-          <p className="mt-2 text-2xl font-semibold text-brand-600">${price.toFixed(2)}</p>
+          <p className="mt-2 flex items-center gap-2">
+            <span className="text-2xl font-semibold text-brand-600">${price.toFixed(2)}</span>
+            {onSale && (
+              <span className="text-base text-ink-700/50 line-through">${product.compare_at_price!.toFixed(2)}</span>
+            )}
+          </p>
           {tierMessage && <p className="mt-1 text-sm text-ink-700">{tierMessage}</p>}
-          {product.description && <p className="mt-4 text-ink-700">{product.description}</p>}
+
+          <ul className="mt-5 grid grid-cols-1 gap-x-6 gap-y-1.5 sm:grid-cols-2">
+            {FEATURES.map((f) => (
+              <li key={f} className="flex items-center gap-2 text-sm text-ink-700">
+                <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-500/15 text-[10px] text-brand-600" aria-hidden>
+                  ✓
+                </span>
+                {f}
+              </li>
+            ))}
+          </ul>
+
+          {product.description && (
+            <div className="mt-6 border-t border-ink-900/10 pt-5">
+              <h2 className="font-display text-sm font-bold uppercase tracking-wide text-ink-900">Product Details</h2>
+              <p className="mt-2 text-ink-700">{product.description}</p>
+            </div>
+          )}
 
           <div className="mt-6 space-y-4">
             {sizes.length > 0 && (
@@ -242,12 +319,6 @@ export default function ProductDetail() {
               {outOfStock ? 'Out of Stock' : added ? 'Added ✓' : 'Add to Cart'}
             </button>
           )}
-
-          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-ink-900/10 pt-5 text-xs text-ink-700/70">
-            <span className="flex items-center gap-1.5">🔒 Secure checkout</span>
-            <span className="flex items-center gap-1.5">🚚 Fast production & shipping</span>
-            <span className="flex items-center gap-1.5">💬 Real support if you need help</span>
-          </div>
         </div>
       </div>
     </div>
