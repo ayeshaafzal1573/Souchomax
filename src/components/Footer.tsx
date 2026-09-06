@@ -37,6 +37,14 @@ const COLUMNS = [
   },
 ]
 
+const POPULAR_PAGES = [
+  { to: '/custom-t-shirt-printing-toronto', label: 'Custom T-Shirt Printing Toronto' },
+  { to: '/printing-services-toronto', label: 'Printing Services Toronto' },
+  { to: '/promotional-products-toronto', label: 'Promotional Products Toronto' },
+  { to: '/web-design-toronto', label: 'Web Design Toronto' },
+  { to: '/seo-services-toronto', label: 'SEO Services Toronto' },
+]
+
 const SOCIALS = [
   {
     label: 'Facebook',
@@ -109,6 +117,17 @@ export function Footer() {
             </li>
             <li>Toronto, Ontario, Canada</li>
           </ul>
+        </div>
+      </div>
+
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 text-xs text-white/50 sm:px-6 lg:px-8">
+          <span className="font-medium uppercase tracking-wide text-white/40">Popular:</span>
+          {POPULAR_PAGES.map((p) => (
+            <Link key={p.to} to={p.to} className="hover:text-brand-200">
+              {p.label}
+            </Link>
+          ))}
         </div>
       </div>
 
