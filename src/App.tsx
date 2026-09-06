@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import { SiteLayout } from '@/components/SiteLayout'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
@@ -5,7 +6,7 @@ import { ProtectedRoute } from '@/components/ProtectedRoute'
 import Home from '@/pages/Home'
 import Shop from '@/pages/Shop'
 import ProductDetail from '@/pages/ProductDetail'
-import Customize from '@/pages/Customize'
+import Compare from '@/pages/Compare'
 import Cart from '@/pages/Cart'
 import Checkout from '@/pages/Checkout'
 import CheckoutSuccess from '@/pages/CheckoutSuccess'
@@ -14,8 +15,15 @@ import Contact from '@/pages/Contact'
 import BrandingDesign from '@/pages/BrandingDesign'
 import WebMarketing from '@/pages/WebMarketing'
 import Portfolio from '@/pages/Portfolio'
+import BulkOrders from '@/pages/BulkOrders'
 import About from '@/pages/About'
 import Faqs from '@/pages/Faqs'
+import ArtworkGuidelines from '@/pages/ArtworkGuidelines'
+import CustomTShirtPrintingToronto from '@/pages/seo/CustomTShirtPrintingToronto'
+import PrintingServicesToronto from '@/pages/seo/PrintingServicesToronto'
+import PromotionalProductsToronto from '@/pages/seo/PromotionalProductsToronto'
+import WebDesignToronto from '@/pages/seo/WebDesignToronto'
+import SeoServicesToronto from '@/pages/seo/SeoServicesToronto'
 import Terms from '@/pages/Terms'
 import Privacy from '@/pages/Privacy'
 import ShippingReturns from '@/pages/ShippingReturns'
@@ -26,20 +34,32 @@ import ForgotPassword from '@/pages/ForgotPassword'
 import ResetPassword from '@/pages/ResetPassword'
 import Account from '@/pages/Account'
 
-import AdminLogin from '@/pages/admin/AdminLogin'
-import Dashboard from '@/pages/admin/Dashboard'
-import AdminProducts from '@/pages/admin/Products'
-import AdminOrders from '@/pages/admin/Orders'
-import AdminQuoteRequests from '@/pages/admin/QuoteRequests'
+// Lazy-loaded: the drag/canvas customizer and the whole admin panel are only
+// ever needed by a fraction of visits, so they ship as separate chunks
+// instead of bloating the bundle everyone downloads on first load.
+const Customize = lazy(() => import('@/pages/Customize'))
+const AdminLogin = lazy(() => import('@/pages/admin/AdminLogin'))
+const Dashboard = lazy(() => import('@/pages/admin/Dashboard'))
+const AdminProducts = lazy(() => import('@/pages/admin/Products'))
+const AdminOrders = lazy(() => import('@/pages/admin/Orders'))
+const AdminQuoteRequests = lazy(() => import('@/pages/admin/QuoteRequests'))
+const AdminCustomers = lazy(() => import('@/pages/admin/Customers'))
+const AdminBundles = lazy(() => import('@/pages/admin/Bundles'))
+
+function PageFallback() {
+  return <div className="mx-auto max-w-7xl px-4 py-24 text-center text-ink-700">Loading…</div>
+}
 
 export default function App() {
   return (
+    <Suspense fallback={<PageFallback />}>
     <Routes>
       <Route element={<SiteLayout />}>
         <Route index element={<Home />} />
         <Route path="shop" element={<Shop />} />
         <Route path="shop/:categorySlug" element={<Shop />} />
         <Route path="product/:slug" element={<ProductDetail />} />
+        <Route path="compare" element={<Compare />} />
         <Route path="product/:slug/customize" element={<Customize />} />
         <Route path="cart" element={<Cart />} />
         <Route path="checkout" element={<Checkout />} />
@@ -49,8 +69,15 @@ export default function App() {
         <Route path="branding-design" element={<BrandingDesign />} />
         <Route path="web-marketing" element={<WebMarketing />} />
         <Route path="portfolio" element={<Portfolio />} />
+        <Route path="bulk-orders" element={<BulkOrders />} />
         <Route path="about" element={<About />} />
         <Route path="faqs" element={<Faqs />} />
+        <Route path="artwork-guidelines" element={<ArtworkGuidelines />} />
+        <Route path="custom-t-shirt-printing-toronto" element={<CustomTShirtPrintingToronto />} />
+        <Route path="printing-services-toronto" element={<PrintingServicesToronto />} />
+        <Route path="promotional-products-toronto" element={<PromotionalProductsToronto />} />
+        <Route path="web-design-toronto" element={<WebDesignToronto />} />
+        <Route path="seo-services-toronto" element={<SeoServicesToronto />} />
         <Route path="terms" element={<Terms />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="shipping-returns" element={<ShippingReturns />} />
@@ -102,6 +129,23 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+      <Route
+        path="admin/customers"
+        element={
+          <ProtectedRoute requireAdmin>
+            <AdminCustomers />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="admin/bundles"
+        element={
+          <ProtectedRoute requireAdmin>
+            <AdminBundles />
+          </ProtectedRoute>
+        }
+      />
     </Routes>
+    </Suspense>
   )
 }

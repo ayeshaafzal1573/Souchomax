@@ -22,6 +22,12 @@ export function calculateLineTotal(params: {
   return (params.unitPrice + feesPerUnit) * params.quantity
 }
 
+/** Applies a corporate account's discount percentage (0-100) on top of the resolved unit price. */
+export function applyDiscount(unitPrice: number, discountPercent: number): number {
+  if (!discountPercent) return unitPrice
+  return unitPrice * (1 - discountPercent / 100)
+}
+
 /** Human-readable "Buy N+ and save" line for the lowest qualifying tier above the current quantity. */
 export function nextTierMessage(tiers: PriceTier[], quantity: number): string | null {
   const next = tiers

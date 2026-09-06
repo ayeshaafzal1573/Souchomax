@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useParams, useLocation, useNavigate, Link } from 'react-router-dom'
 import { useProduct } from '@/hooks/useProducts'
 import { useCartStore } from '@/store/cartStore'
+import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/lib/supabaseClient'
 import { resolveUnitPrice, nextTierMessage } from '@/lib/pricing'
 import type { DesignPlacement, LocationCustomizationInput } from '@/types/customization'
@@ -20,18 +21,79 @@ function clamp(n: number, min: number, max: number) {
   return Math.min(max, Math.max(min, n))
 }
 
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = () => resolve(img)
+    img.onerror = () => reject(new Error(`Could not load image: ${src}`))
+    img.src = src
+  })
+}
+
+/**
+ * Renders the uploaded design onto the product mockup at its chosen spot, so
+ * the cart/order thumbnail actually shows the shirt with the design on it —
+ * not just a blank product photo or the raw artwork file. Mirrors the same
+ * "60% of the print area, centered, scaled/rotated" math as the live preview
+ * canvas below. Falls back to null (caller uses the plain product photo)
+ * if the mockup or artwork can't be loaded/composited (e.g. a CORS block).
+ */
+async function generateCompositePreview(
+  mockupUrl: string,
+  designUrl: string,
+  area: { area_x: number; area_y: number; area_width: number; area_height: number },
+  placement: DesignPlacement,
+): Promise<string | null> {
+  try {
+    const [mockup, design] = await Promise.all([loadImage(mockupUrl), loadImage(designUrl)])
+    const canvas = document.createElement('canvas')
+    canvas.width = mockup.naturalWidth
+    canvas.height = mockup.naturalHeight
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return null
+
+    ctx.drawImage(mockup, 0, 0, canvas.width, canvas.height)
+
+    const areaX = area.area_x * canvas.width
+    const areaY = area.area_y * canvas.height
+    const areaW = area.area_width * canvas.width
+    const areaH = area.area_height * canvas.height
+
+    const designWidth = areaW * 0.6 * placement.scale
+    const designHeight = designWidth * (design.naturalHeight / design.naturalWidth)
+    const centerX = areaX + placement.x * areaW
+    const centerY = areaY + placement.y * areaH
+
+    ctx.save()
+    ctx.translate(centerX, centerY)
+    ctx.rotate((placement.rotationDeg * Math.PI) / 180)
+    ctx.drawImage(design, -designWidth / 2, -designHeight / 2, designWidth, designHeight)
+    ctx.restore()
+
+    return canvas.toDataURL('image/jpeg', 0.85)
+  } catch {
+    return null
+  }
+}
+
 export default function Customize() {
   const { slug } = useParams()
   const routerLocation = useLocation()
   const navigate = useNavigate()
   const { product, loading, error } = useProduct(slug)
   const addCustomizedItem = useCartStore((s) => s.addCustomizedItem)
+  const { user } = useAuth()
 
-  const passedState = (routerLocation.state as { variantId?: string | null; quantity?: number } | null) ?? null
+  const passedState =
+    (routerLocation.state as { variantId?: string | null; quantity?: number; savedDesignId?: string } | null) ?? null
   const [quantity, setQuantity] = useState(passedState?.quantity ?? 1)
   const [activeLocationId, setActiveLocationId] = useState<string | null>(null)
   const [edits, setEdits] = useState<Record<string, LocationEdit>>({})
   const [added, setAdded] = useState(false)
+  const [compositing, setCompositing] = useState(false)
+  const [savingDesign, setSavingDesign] = useState(false)
+  const [designSaved, setDesignSaved] = useState(false)
   const areaRef = useRef<HTMLDivElement>(null)
 
   const printLocations = product?.print_locations?.filter((l) => l.is_active) ?? []
@@ -52,6 +114,37 @@ export default function Customize() {
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product?.id])
+
+  // Resume a previously-saved in-progress design, if we arrived here from
+  // the "Resume" link on the account page.
+  useEffect(() => {
+    if (!passedState?.savedDesignId || !printLocations.length) return
+    supabase
+      .from('saved_designs')
+      .select('*')
+      .eq('id', passedState.savedDesignId)
+      .single()
+      .then(({ data }) => {
+        if (!data) return
+        setQuantity(data.quantity)
+        setEdits((prev) => {
+          const next = { ...prev }
+          for (const loc of data.customization.locations) {
+            if (next[loc.printLocationId]) {
+              next[loc.printLocationId] = {
+                fileUrl: loc.originalFileUrl,
+                fileName: loc.originalFileName,
+                uploading: false,
+                error: null,
+                placement: loc.placement,
+              }
+            }
+          }
+          return next
+        })
+      })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [passedState?.savedDesignId, printLocations.length])
 
   if (loading) return <div className="mx-auto max-w-7xl px-4 py-16 text-ink-700">Loading…</div>
 
@@ -155,8 +248,9 @@ export default function Customize() {
   const feesTotal = usedLocations.reduce((sum, l) => sum + l.fee, 0)
   const total = (unitPrice + feesTotal) * quantity
 
-  function handleAddToCart() {
-    if (!usedLocations.length) return
+  async function handleSaveForLater() {
+    if (!usedLocations.length || !user) return
+    setSavingDesign(true)
     const locations: LocationCustomizationInput[] = usedLocations.map((loc) => {
       const e = edits[loc.id]
       return {
@@ -164,15 +258,48 @@ export default function Customize() {
         printLocationName: loc.name,
         originalFileUrl: e.fileUrl!,
         originalFileName: e.fileName ?? 'artwork',
-        // Cart/order thumbnails show the product's own photo, not the
-        // per-location mockup (often just a placeholder) or the raw
-        // uploaded artwork — originalFileUrl above still carries the
-        // artwork itself for admins to download.
-        previewImageUrl: product!.image_url ?? e.fileUrl!,
+        previewImageUrl: e.fileUrl!,
         placement: e.placement,
         feeSnapshot: loc.fee,
       }
     })
+    await supabase.from('saved_designs').insert({
+      user_id: user.id,
+      product_id: product!.id,
+      variant_id: variant?.id ?? null,
+      quantity,
+      customization: { sessionId: crypto.randomUUID(), locations },
+    })
+    setSavingDesign(false)
+    setDesignSaved(true)
+    setTimeout(() => setDesignSaved(false), 2500)
+  }
+
+  async function handleAddToCart() {
+    if (!usedLocations.length) return
+    setCompositing(true)
+    const locations: LocationCustomizationInput[] = await Promise.all(
+      usedLocations.map(async (loc) => {
+        const e = edits[loc.id]
+        // Render the design onto the mockup so the cart/order thumbnail
+        // shows the actual shirt-with-design, not just a blank product
+        // photo or the raw uploaded artwork. originalFileUrl below still
+        // carries the artwork itself for admins to download.
+        const composite = loc.mockup_image_url
+          ? await generateCompositePreview(loc.mockup_image_url, e.fileUrl!, loc, e.placement)
+          : null
+        return {
+          printLocationId: loc.id,
+          printLocationName: loc.name,
+          originalFileUrl: e.fileUrl!,
+          originalFileName: e.fileName ?? 'artwork',
+          previewImageUrl: composite ?? product!.image_url ?? e.fileUrl!,
+          placement: e.placement,
+          feeSnapshot: loc.fee,
+        }
+      }),
+    )
+    setCompositing(false)
     addCustomizedItem(product!, variant, quantity, unitPrice, {
       sessionId: crypto.randomUUID(),
       locations,
@@ -380,13 +507,33 @@ export default function Customize() {
 
           <button
             onClick={handleAddToCart}
-            disabled={!usedLocations.length}
+            disabled={!usedLocations.length || compositing}
             className={`w-full rounded-full px-6 py-3 font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
               added ? 'animate-bump bg-green-600' : 'bg-brand-600 hover:bg-brand-700'
             }`}
           >
-            {added ? 'Added ✓' : 'Add to Cart'}
+            {compositing ? 'Preparing preview…' : added ? 'Added ✓' : 'Add to Cart'}
           </button>
+
+          {user ? (
+            usedLocations.length > 0 && (
+              <button
+                onClick={handleSaveForLater}
+                disabled={savingDesign}
+                className="w-full text-center text-sm font-medium text-brand-600 hover:underline disabled:opacity-50"
+              >
+                {savingDesign ? 'Saving…' : designSaved ? 'Saved to your account ✓' : 'Save For Later'}
+              </button>
+            )
+          ) : (
+            <p className="text-center text-xs text-ink-700/60">
+              <Link to="/login" className="text-brand-600 hover:underline">
+                Sign in
+              </Link>{' '}
+              to save this design and finish it later.
+            </p>
+          )}
+
           {!usedLocations.length && (
             <p className="text-center text-xs text-ink-700/60">Upload at least one design to continue.</p>
           )}

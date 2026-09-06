@@ -37,9 +37,14 @@ export default function Shop() {
 
   const activeCategory = categories.find((c) => c.slug === categorySlug)
 
+  const customizableOnly = searchParams.get('customizable') === '1'
+
   const visibleProducts = useMemo(
-    () => products.filter((p) => p.name.toLowerCase().includes(query.trim().toLowerCase())),
-    [products, query],
+    () =>
+      products.filter(
+        (p) => p.name.toLowerCase().includes(query.trim().toLowerCase()) && (!customizableOnly || p.is_customizable),
+      ),
+    [products, query, customizableOnly],
   )
 
   const materialOptions = useMemo(
@@ -58,9 +63,13 @@ export default function Shop() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <h1 className="font-display text-3xl font-semibold text-ink-900">
-        {activeCategory ? activeCategory.name : 'Shop'}
+        {customizableOnly ? 'Upload Your Design' : activeCategory ? activeCategory.name : 'Shop'}
       </h1>
-      {activeCategory?.description && <p className="mt-2 text-ink-700">{activeCategory.description}</p>}
+      {customizableOnly ? (
+        <p className="mt-2 text-ink-700">Pick a product below to upload your artwork and customize it.</p>
+      ) : (
+        activeCategory?.description && <p className="mt-2 text-ink-700">{activeCategory.description}</p>
+      )}
 
       <div className="mt-6">
         <input

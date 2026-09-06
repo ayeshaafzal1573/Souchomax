@@ -18,6 +18,9 @@ const COLUMNS = [
       { to: '/branding-design', label: 'Branding & Design' },
       { to: '/web-marketing', label: 'Web & Digital Marketing' },
       { to: '/portfolio', label: 'Portfolio' },
+      { to: '/bulk-orders', label: 'Bulk & Corporate Orders' },
+      { to: '/shop/bundles', label: 'Bundles & Packages' },
+      { to: '/compare', label: 'Compare Products' },
       { to: '/contact', label: 'Request a Quote' },
     ],
   },
@@ -26,6 +29,7 @@ const COLUMNS = [
     links: [
       { to: '/about', label: 'About Sochmax' },
       { to: '/faqs', label: 'FAQs' },
+      { to: '/artwork-guidelines', label: 'Artwork Guidelines' },
       { to: '/terms', label: 'Terms & Conditions' },
       { to: '/privacy', label: 'Privacy Policy' },
       { to: '/shipping-returns', label: 'Shipping & Returns' },

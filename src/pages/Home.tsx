@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import { QuoteForm } from '@/components/QuoteForm'
 import { Eyebrow } from '@/components/Eyebrow'
+import { ProductCard } from '@/components/ProductCard'
+import { useProducts } from '@/hooks/useProducts'
 
 const FEATURES = [
   { icon: '🏅', title: 'Premium Quality', desc: 'Professional print results' },
@@ -39,13 +41,6 @@ const WHY_SOCHMAX = [
   { title: 'Made Your Way', desc: 'Upload your design, choose your options and create products around your brand.' },
 ]
 
-const POPULAR_PRODUCTS = [
-  { name: 'Custom T-Shirts', price: 10, image: '/custom-apperal.png', to: '/shop/apparel', cta: 'select' as const },
-  { name: 'Premium Business Cards', price: 500, image: '/premium-business-card.png', to: '/shop/business-printing', cta: 'cart' as const },
-  { name: 'Retractable Banners', price: 550, image: '/rectangle.png', to: '/shop/signs-banners', cta: 'cart' as const },
-  { name: 'Promotional Mugs', price: 550, image: '/mugs.png', to: '/shop/promotional-products', cta: 'cart' as const },
-]
-
 const WHY_CHOOSE_US = [
   {
     title: 'Made to your specs',
@@ -66,6 +61,8 @@ const WHY_CHOOSE_US = [
 ]
 
 export default function Home() {
+  const { products: featured } = useProducts({ featuredOnly: true })
+
   return (
     <div className="bg-white">
       {/* Hero */}
@@ -85,6 +82,12 @@ export default function Home() {
                 className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-7 py-3.5 text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-brand-700"
               >
                 Shop Products →
+              </Link>
+              <Link
+                to="/shop?customizable=1"
+                className="inline-flex items-center gap-2 rounded-full border border-ink-900 px-7 py-3.5 text-sm font-semibold uppercase tracking-wide text-ink-900 transition-colors hover:border-brand-600 hover:text-brand-600"
+              >
+                Upload Your Design
               </Link>
               <Link
                 to="/contact"
@@ -232,44 +235,21 @@ export default function Home() {
           <h2 className="mt-3 text-center font-display text-3xl font-bold text-ink-900 sm:text-4xl">
             Made To Put Your Brand Everywhere.
           </h2>
-          <div className="mt-12 grid grid-cols-2 gap-6 lg:grid-cols-4">
-            {POPULAR_PRODUCTS.map((p) => (
-              <div key={p.name} className="flex flex-col overflow-hidden rounded-2xl bg-white p-5 shadow-sm">
-                <Link to={p.to} className="block aspect-square overflow-hidden rounded-xl bg-cream-50">
-                  <img src={p.image} alt={p.name} className="h-full w-full object-contain p-4" />
-                </Link>
-                <Link to={p.to} className="mt-4 font-medium text-ink-900 hover:text-brand-600">
-                  {p.name}
-                </Link>
-                <p className="mt-1 text-sm font-semibold text-brand-600">${p.price.toFixed(2)}</p>
-                <div className="mt-4">
-                  {p.cta === 'select' ? (
-                    <Link
-                      to={p.to}
-                      className="block w-full rounded-full bg-ink-900 px-4 py-2.5 text-center text-xs font-semibold uppercase tracking-wide text-white hover:bg-brand-600"
-                    >
-                      Select Options
-                    </Link>
-                  ) : (
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="number"
-                        min={1}
-                        defaultValue={1}
-                        aria-label={`Quantity for ${p.name}`}
-                        className="w-14 rounded-full border border-ink-900/15 px-2 py-2 text-center text-sm"
-                      />
-                      <Link
-                        to={p.to}
-                        className="flex-1 rounded-full bg-brand-600 px-4 py-2.5 text-center text-xs font-semibold uppercase tracking-wide text-white hover:bg-brand-700"
-                      >
-                        Add To Cart
-                      </Link>
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))}
+          {featured.length > 0 ? (
+            <div className="mt-12 grid grid-cols-2 gap-6 lg:grid-cols-4">
+              {featured.slice(0, 4).map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          ) : (
+            <p className="mt-12 text-center text-sm text-ink-700">
+              Mark products "Featured" in the admin panel to show them here.
+            </p>
+          )}
+          <div className="mt-8 text-center">
+            <Link to="/shop" className="text-sm font-semibold text-brand-600 hover:underline">
+              View All Products →
+            </Link>
           </div>
         </div>
       </section>

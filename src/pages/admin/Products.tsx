@@ -10,6 +10,7 @@ const emptyForm = {
   description: '',
   base_price: '',
   compare_at_price: '',
+  turnaround: '',
   image_url: '',
   category_id: '',
   is_featured: false,
@@ -64,6 +65,7 @@ export default function AdminProducts() {
       description: product.description ?? '',
       base_price: String(product.base_price),
       compare_at_price: product.compare_at_price != null ? String(product.compare_at_price) : '',
+      turnaround: product.turnaround ?? '',
       image_url: product.image_url ?? '',
       category_id: product.category_id,
       is_featured: product.is_featured,
@@ -182,6 +184,7 @@ export default function AdminProducts() {
       description: form.description || null,
       base_price: Number(form.base_price),
       compare_at_price: form.compare_at_price ? Number(form.compare_at_price) : null,
+      turnaround: form.turnaround || null,
       image_url: form.image_url || null,
       category_id: form.category_id,
       is_featured: form.is_featured,
@@ -279,6 +282,12 @@ export default function AdminProducts() {
               value={form.compare_at_price}
               onChange={(e) => setForm({ ...form, compare_at_price: e.target.value })}
               className="rounded-lg border border-ink-900/15 px-3 py-2"
+            />
+            <input
+              placeholder="Turnaround (e.g. 3-5 business days)"
+              value={form.turnaround}
+              onChange={(e) => setForm({ ...form, turnaround: e.target.value })}
+              className="rounded-lg border border-ink-900/15 px-3 py-2 sm:col-span-2"
             />
             <div className="sm:col-span-2">
               <span className="mb-1 block text-sm font-medium text-ink-900">Main Photo</span>

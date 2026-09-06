@@ -2,7 +2,10 @@ import { useMemo, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useProduct, useProducts } from '@/hooks/useProducts'
 import { useCartStore } from '@/store/cartStore'
-import { resolveUnitPrice, nextTierMessage } from '@/lib/pricing'
+import { useAuth } from '@/hooks/useAuth'
+import { resolveUnitPrice, nextTierMessage, applyDiscount } from '@/lib/pricing'
+import { FaqAccordion } from '@/components/FaqAccordion'
+import { GENERAL_FAQS } from '@/pages/Faqs'
 
 const FEATURES = [
   'Premium quality materials',
@@ -17,6 +20,7 @@ export default function ProductDetail() {
   const { product, loading, error } = useProduct(slug)
   const { products: related } = useProducts({ categorySlug: product?.category?.slug })
   const addItem = useCartStore((s) => s.addItem)
+  const { profile } = useAuth()
 
   const [size, setSize] = useState('')
   const [color, setColor] = useState('')
@@ -59,7 +63,8 @@ export default function ProductDetail() {
   const needsSelection = variants.length > 0 && !selectedVariant
   const baseUnitPrice = selectedVariant?.price_override ?? product.base_price
   const tiers = product.price_tiers ?? []
-  const price = resolveUnitPrice(baseUnitPrice, tiers, quantity)
+  const tierPrice = resolveUnitPrice(baseUnitPrice, tiers, quantity)
+  const price = applyDiscount(tierPrice, profile?.discount_percent ?? 0)
   const tierMessage = nextTierMessage(tiers, quantity)
   const onSale = product.compare_at_price != null && product.compare_at_price > price
   const outOfStock = selectedVariant ? selectedVariant.stock_qty <= 0 : false
@@ -166,6 +171,30 @@ export default function ProductDetail() {
             )}
           </p>
           {tierMessage && <p className="mt-1 text-sm text-ink-700">{tierMessage}</p>}
+          {profile?.is_corporate && profile.discount_percent > 0 && (
+            <p className="mt-1 text-sm font-medium text-green-700">
+              {profile.discount_percent}% corporate discount applied
+            </p>
+          )}
+          {product.turnaround && (
+            <p className="mt-2 flex items-center gap-1.5 text-sm text-ink-700">
+              <span aria-hidden>⏱</span> Turnaround: <span className="font-medium text-ink-900">{product.turnaround}</span>
+            </p>
+          )}
+
+          {product.is_bundle && (product.bundle_items?.length ?? 0) > 0 && (
+            <div className="mt-4 rounded-2xl bg-cream-100 p-4">
+              <p className="text-sm font-semibold text-ink-900">What's Included</p>
+              <ul className="mt-2 space-y-1.5">
+                {product.bundle_items!.map((item) => (
+                  <li key={item.id} className="flex items-center gap-2 text-sm text-ink-700">
+                    <span className="text-brand-600" aria-hidden>✓</span>
+                    {item.quantity}× {item.product?.name ?? 'Product'}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <ul className="mt-5 grid grid-cols-1 gap-x-6 gap-y-1.5 sm:grid-cols-2">
             {FEATURES.map((f) => (
@@ -319,6 +348,13 @@ export default function ProductDetail() {
               {outOfStock ? 'Out of Stock' : added ? 'Added ✓' : 'Add to Cart'}
             </button>
           )}
+
+          <div className="mt-10 border-t border-ink-900/10 pt-6">
+            <h2 className="mb-3 font-display text-sm font-bold uppercase tracking-wide text-ink-900">
+              Frequently Asked Questions
+            </h2>
+            <FaqAccordion items={GENERAL_FAQS} />
+          </div>
         </div>
       </div>
     </div>

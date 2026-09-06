@@ -3,6 +3,7 @@ import { Header } from './Header'
 import { Footer } from './Footer'
 import { SupabaseSetupBanner } from './SupabaseSetupBanner'
 import { WhatsAppButton } from './WhatsAppButton'
+import { CompareBar } from './CompareBar'
 
 export function SiteLayout() {
   return (
@@ -10,10 +11,11 @@ export function SiteLayout() {
       <SupabaseSetupBanner />
       <WhatsAppButton />
       <Header />
-      <main className="flex-1">
+      <main className="flex-1 pb-14">
         <Outlet />
       </main>
       <Footer />
+      <CompareBar />
     </div>
   )
 }

@@ -7,6 +7,8 @@ const LINKS = [
   { to: '/admin/products', label: 'Products', icon: '🛍️' },
   { to: '/admin/orders', label: 'Orders', icon: '📦' },
   { to: '/admin/quote-requests', label: 'Quote Requests', icon: '✉️' },
+  { to: '/admin/customers', label: 'Customers', icon: '👤' },
+  { to: '/admin/bundles', label: 'Bundles', icon: '🎁' },
 ]
 
 export function AdminLayout({ children }: { children: ReactNode }) {

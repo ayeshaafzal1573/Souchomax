@@ -1,7 +1,7 @@
 // Hand-written types mirroring supabase/migrations/*.sql.
 // If the schema changes, update these alongside the migrations.
 
-import type { OrderItemCustomization } from './customization'
+import type { OrderItemCustomization, CartLineCustomizationInput } from './customization'
 
 export type Role = 'customer' | 'admin'
 
@@ -23,9 +23,11 @@ export interface Product {
   description: string | null
   base_price: number
   compare_at_price: number | null
+  turnaround: string | null
   image_url: string | null
   is_featured: boolean
   is_customizable: boolean
+  is_bundle: boolean
   created_at: string
   // populated via joins in some queries
   category?: Category
@@ -33,6 +35,16 @@ export interface Product {
   print_locations?: PrintLocation[]
   price_tiers?: PriceTier[]
   images?: ProductImage[]
+  bundle_items?: BundleItem[]
+}
+
+export interface BundleItem {
+  id: string
+  bundle_product_id: string
+  product_id: string
+  quantity: number
+  sort_order: number
+  product?: Product
 }
 
 export interface ProductImage {
@@ -78,8 +90,23 @@ export interface ProductVariant {
 export interface Profile {
   id: string
   full_name: string | null
+  email: string | null
   role: Role
+  is_corporate: boolean
+  business_name: string | null
+  discount_percent: number
   created_at: string
+}
+
+export interface SavedDesign {
+  id: string
+  user_id: string
+  product_id: string
+  variant_id: string | null
+  quantity: number
+  customization: CartLineCustomizationInput
+  created_at: string
+  product?: Product
 }
 
 export type OrderStatus = 'pending' | 'paid' | 'fulfilled' | 'cancelled'
