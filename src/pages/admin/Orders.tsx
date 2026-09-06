@@ -5,6 +5,12 @@ import { supabase } from '@/lib/supabaseClient'
 import type { Order, OrderStatus } from '@/types/database'
 
 const STATUSES: OrderStatus[] = ['pending', 'paid', 'fulfilled', 'cancelled']
+const STATUS_STYLES: Record<OrderStatus, string> = {
+  pending: 'bg-ink-900/10 text-ink-700',
+  paid: 'bg-blue-100 text-blue-700',
+  fulfilled: 'bg-green-100 text-green-700',
+  cancelled: 'bg-red-100 text-red-700',
+}
 const FILTERS: Array<{ label: string; value: OrderStatus | 'all-except-pending' }> = [
   { label: 'All (except pending)', value: 'all-except-pending' },
   { label: 'Pending', value: 'pending' },
@@ -82,7 +88,12 @@ export default function AdminOrders() {
               <div key={order.id} className="p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="font-medium text-ink-900">Order #{order.id.slice(0, 8)}</p>
+                    <p className="flex items-center gap-2 font-medium text-ink-900">
+                      Order #{order.id.slice(0, 8)}
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${STATUS_STYLES[order.status]}`}>
+                        {order.status}
+                      </span>
+                    </p>
                     <p className="text-sm text-ink-700">
                       {new Date(order.created_at).toLocaleString()} · ${order.total.toFixed(2)}
                     </p>

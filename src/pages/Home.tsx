@@ -1,15 +1,6 @@
 import { Link } from 'react-router-dom'
 import { QuoteForm } from '@/components/QuoteForm'
-
-function Eyebrow({ children }: { children: string }) {
-  return (
-    <div className="flex items-center justify-center gap-3">
-      <span className="h-px w-8 bg-brand-500/50" aria-hidden />
-      <span className="text-xs font-semibold uppercase tracking-[0.25em] text-brand-600">{children}</span>
-      <span className="h-px w-8 bg-brand-500/50" aria-hidden />
-    </div>
-  )
-}
+import { Eyebrow } from '@/components/Eyebrow'
 
 const FEATURES = [
   { icon: '🏅', title: 'Premium Quality', desc: 'Professional print results' },
@@ -18,11 +9,28 @@ const FEATURES = [
   { icon: '🎨', title: 'Design Support', desc: 'Help when you need it' },
 ]
 
-const CATEGORIES = [
-  { eyebrow: 'Apparel', name: 'Custom Apparel', image: '/shirt.png', to: '/shop/apparel' },
-  { eyebrow: 'Print', name: 'Business Cards', image: '/business-card.png', to: '/shop/business-printing' },
-  { eyebrow: 'Signage', name: 'Signs & Banners', image: '/signs-and-banner.png', to: '/shop/signs-banners' },
-  { eyebrow: 'Promotional', name: 'Promo Products', image: '/promp.png', to: '/shop/promotional-products' },
+const SHOP_CATEGORIES = [
+  { eyebrow: 'Shop', name: 'Custom Apparel', image: '/shirt.png', to: '/shop/apparel' },
+  { eyebrow: 'Shop', name: 'Business Printing', image: '/business-card.png', to: '/shop/business-printing' },
+  { eyebrow: 'Shop', name: 'Promotional Products', image: '/promp.png', to: '/shop/promotional-products' },
+  { eyebrow: 'Shop', name: 'Signs & Banners', image: '/signs-and-banner.png', to: '/shop/signs-banners' },
+]
+
+const SERVICE_CATEGORIES = [
+  {
+    icon: '💻',
+    name: 'Web & Digital Marketing',
+    desc: 'Websites, SEO, and marketing support',
+    to: '/web-marketing',
+    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800',
+  },
+  {
+    icon: '🎨',
+    name: 'Branding & Graphic Design',
+    desc: 'Logo design, graphic design, brand identity',
+    to: '/branding-design',
+    image: 'https://images.unsplash.com/photo-1626785774573-4b799315345d?w=800',
+  },
 ]
 
 const WHY_SOCHMAX = [
@@ -40,24 +48,20 @@ const POPULAR_PRODUCTS = [
 
 const WHY_CHOOSE_US = [
   {
-    quote: 'Choose your products, sizes, finishes and quantities to match your exact needs.',
-    name: 'Lily Graham',
-    location: 'Papriton, NE',
+    title: 'Made to your specs',
+    desc: 'Choose your products, sizes, finishes and quantities to match your exact needs.',
   },
   {
-    quote: 'From startup essentials to bulk promotional orders, we make branding simple.',
-    name: 'Lily Graham',
-    location: 'Papriton, NE',
+    title: 'Scales with your business',
+    desc: 'From startup essentials to bulk promotional orders, we make branding simple.',
   },
   {
-    quote: 'Fast turnaround with online proofs before anything ever goes to print.',
-    name: 'Lily Graham',
-    location: 'Papriton, NE',
+    title: 'Proofs before print',
+    desc: 'Fast turnaround with online proofs before anything ever goes to production.',
   },
   {
-    quote: 'Professional materials, sharp finishes, and consistent results across every order.',
-    name: 'Lily Graham',
-    location: 'Papriton, NE',
+    title: 'Consistent quality',
+    desc: 'Professional materials, sharp finishes, and consistent results across every order.',
   },
 ]
 
@@ -69,17 +73,24 @@ export default function Home() {
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:gap-6 lg:px-8 lg:py-24">
           <div className="max-w-xl">
             <h1 className="font-display text-4xl font-bold leading-tight text-ink-900 sm:text-5xl">
-              Your Brand. Printed Your Way.
+              Print It. Brand It. Grow It.
             </h1>
             <p className="mt-5 max-w-md text-ink-700/80">
-              Custom apparel, print materials and promotional products designed to make your business stand out.
+              Custom printing, branded apparel, signage, promotional products, web design and marketing — all
+              in one place.
             </p>
-            <div className="mt-8">
+            <div className="mt-8 flex flex-wrap gap-4">
               <Link
                 to="/shop"
                 className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-7 py-3.5 text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-brand-700"
               >
                 Shop Products →
+              </Link>
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-2 rounded-full border border-ink-900 px-7 py-3.5 text-sm font-semibold uppercase tracking-wide text-ink-900 transition-colors hover:border-brand-600 hover:text-brand-600"
+              >
+                Get A Quote
               </Link>
             </div>
           </div>
@@ -106,27 +117,56 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Shop by category */}
+      {/* Main service categories */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-        <Eyebrow>Shop By Category</Eyebrow>
+        <Eyebrow>What We Do</Eyebrow>
         <h2 className="mt-3 text-center font-display text-3xl font-bold text-brand-600 sm:text-4xl">
           Everything Your Brand Needs
         </h2>
-        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2">
-          {CATEGORIES.map((cat) => (
-            <div key={cat.name} className="flex items-center justify-between gap-4 rounded-2xl bg-cream-50 p-6">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">{cat.eyebrow}</p>
-                <h3 className="mt-1 font-display text-xl font-bold text-ink-900">{cat.name}</h3>
-                <Link
-                  to={cat.to}
-                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-ink-900 px-5 py-2.5 text-xs font-semibold uppercase tracking-wide text-white transition-colors hover:bg-brand-600"
-                >
-                  Explore →
-                </Link>
+        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {SHOP_CATEGORIES.map((cat) => (
+            <Link
+              key={cat.name}
+              to={cat.to}
+              className="group flex flex-col overflow-hidden rounded-2xl bg-cream-50 transition-shadow hover:shadow-lg"
+            >
+              <div className="flex aspect-[4/3] items-center justify-center bg-white">
+                <img
+                  src={cat.image}
+                  alt={cat.name}
+                  className="h-2/3 w-2/3 object-contain transition-transform duration-300 group-hover:scale-105"
+                />
               </div>
-              <img src={cat.image} alt={cat.name} className="h-28 w-28 shrink-0 object-contain sm:h-32 sm:w-32" />
-            </div>
+              <div className="flex flex-1 items-center justify-between gap-3 p-5">
+                <h3 className="font-display text-lg font-bold text-ink-900">{cat.name}</h3>
+                <span className="text-sm font-semibold uppercase tracking-wide text-brand-600">Shop →</span>
+              </div>
+            </Link>
+          ))}
+          {SERVICE_CATEGORIES.map((svc) => (
+            <Link
+              key={svc.name}
+              to={svc.to}
+              className="group relative flex aspect-[4/3] flex-col justify-between overflow-hidden rounded-2xl p-6 text-white transition-transform hover:-translate-y-1"
+            >
+              <img
+                src={svc.image}
+                alt=""
+                aria-hidden
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-ink-900/75" />
+              <span className="relative text-3xl" aria-hidden>
+                {svc.icon}
+              </span>
+              <div className="relative">
+                <h3 className="font-display text-lg font-bold">{svc.name}</h3>
+                <p className="mt-1 text-sm text-white/60">{svc.desc}</p>
+                <span className="mt-4 inline-block text-sm font-semibold uppercase tracking-wide text-brand-200">
+                  Learn More →
+                </span>
+              </div>
+            </Link>
           ))}
         </div>
       </section>
@@ -141,15 +181,17 @@ export default function Home() {
               We Build Brand Presence.
             </h2>
             <p className="mt-5 text-ink-700/80">
-              From custom apparel and business cards to signage and promotional products, Sochmax Kreative helps
-              businesses create a consistent, professional brand presence every step of the way.
+              From custom apparel and business cards to signage, promotional products, and the website that
+              represents you online, Sochmax Kreative helps businesses create a consistent, professional
+              presence everywhere customers find them.
             </p>
             <p className="mt-4 text-ink-700/80">
-              Whether you already have a finished design or need creative support, we make it simple to turn your
-              ideas into high-quality printed products that represent your brand.
+              Whether you already have a finished design or need creative support, we make it simple to turn
+              your ideas into high-quality printed products — and pair them with the web design and marketing
+              that helps your brand grow.
             </p>
             <Link
-              to="/design-services"
+              to="/branding-design"
               className="mt-8 inline-flex items-center gap-2 rounded-full bg-brand-600 px-7 py-3.5 text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-brand-700"
             >
               Explore Our Services →
@@ -270,11 +312,10 @@ export default function Home() {
             Quality printing, creative support and branded products built around your business.
           </p>
           <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {WHY_CHOOSE_US.map((t, i) => (
-              <div key={i} className="rounded-2xl bg-white p-6 shadow-sm">
-                <p className="text-sm text-ink-700/80">{t.quote}</p>
-                <p className="mt-4 text-sm font-semibold text-ink-900">{t.name}</p>
-                <p className="text-xs text-ink-700/60">{t.location}</p>
+            {WHY_CHOOSE_US.map((item) => (
+              <div key={item.title} className="rounded-2xl bg-white p-6 shadow-sm">
+                <h3 className="font-display text-base font-bold text-ink-900">{item.title}</h3>
+                <p className="mt-2 text-sm text-ink-700/80">{item.desc}</p>
               </div>
             ))}
           </div>

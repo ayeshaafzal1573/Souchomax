@@ -39,6 +39,10 @@ Deno.serve(async (req) => {
       productId: string
       variantId: string | null
       quantity: number
+      // Shape mirrors src/types/customization.ts OrderItemCustomization — kept
+      // as unknown here since Deno functions don't share a module graph with
+      // the frontend; it's only round-tripped into order_items, never read.
+      customization: Record<string, unknown> | null
     }>
 
     const { data: order, error: orderError } = await supabaseAdmin
@@ -47,7 +51,12 @@ Deno.serve(async (req) => {
         stripe_session_id: session.id,
         status: 'paid',
         total: (session.amount_total ?? 0) / 100,
-        shipping_address: session.shipping_details ?? null,
+        shipping_address: {
+          ...(session.shipping_details ?? {}),
+          shippingMethod: session.metadata?.shippingMethod || null,
+          notes: session.metadata?.notes || null,
+          company: session.metadata?.customerCompany || null,
+        },
       })
       .select()
       .single()
@@ -78,6 +87,7 @@ Deno.serve(async (req) => {
           variant_id: line.variantId,
           quantity: line.quantity,
           unit_price: variant?.price_override ?? product?.base_price ?? 0,
+          customization: line.customization ?? null,
         }
       })
 

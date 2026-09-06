@@ -4,6 +4,11 @@ import type { QuoteStatus } from '@/types/database'
 import { supabase } from '@/lib/supabaseClient'
 
 const STATUSES: QuoteStatus[] = ['new', 'contacted', 'closed']
+const STATUS_STYLES: Record<QuoteStatus, string> = {
+  new: 'bg-brand-50 text-brand-700',
+  contacted: 'bg-blue-100 text-blue-700',
+  closed: 'bg-ink-900/10 text-ink-700',
+}
 
 export default function AdminQuoteRequests() {
   const { requests, loading, updateStatus } = useQuoteRequests()
@@ -26,9 +31,12 @@ export default function AdminQuoteRequests() {
             <div key={r.id} className="p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="font-medium text-ink-900">
+                  <p className="flex flex-wrap items-center gap-2 font-medium text-ink-900">
                     {r.name} · {r.product_type}
                     {r.quantity ? ` · qty ${r.quantity}` : ''}
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${STATUS_STYLES[r.status]}`}>
+                      {r.status}
+                    </span>
                   </p>
                   <p className="text-sm text-ink-700">
                     {r.email} {r.phone && `· ${r.phone}`} · {new Date(r.created_at).toLocaleString()}

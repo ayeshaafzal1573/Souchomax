@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { useParams, useSearchParams, Link } from 'react-router-dom'
 import { useProducts, type SortOption } from '@/hooks/useProducts'
 import { useCategories } from '@/hooks/useCategories'
 import { ProductCard } from '@/components/ProductCard'
@@ -13,11 +13,19 @@ const SORT_LABELS: Record<SortOption, string> = {
 
 export default function Shop() {
   const { categorySlug } = useParams()
+  const [searchParams] = useSearchParams()
   const { categories } = useCategories()
   const [sort, setSort] = useState<SortOption>('default')
   const [material, setMaterial] = useState<string>('')
   const [size, setSize] = useState<string>('')
   const [color, setColor] = useState<string>('')
+  const [query, setQuery] = useState(searchParams.get('search') ?? '')
+
+  useEffect(() => {
+    const fromUrl = searchParams.get('search')
+    if (fromUrl !== null) setQuery(fromUrl)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams.get('search')])
 
   const { products, loading } = useProducts({
     categorySlug,
@@ -28,6 +36,11 @@ export default function Shop() {
   })
 
   const activeCategory = categories.find((c) => c.slug === categorySlug)
+
+  const visibleProducts = useMemo(
+    () => products.filter((p) => p.name.toLowerCase().includes(query.trim().toLowerCase())),
+    [products, query],
+  )
 
   const materialOptions = useMemo(
     () => Array.from(new Set(products.flatMap((p) => (p.variants ?? []).map((v) => v.material).filter(Boolean)))) as string[],
@@ -48,6 +61,16 @@ export default function Shop() {
         {activeCategory ? activeCategory.name : 'Shop'}
       </h1>
       {activeCategory?.description && <p className="mt-2 text-ink-700">{activeCategory.description}</p>}
+
+      <div className="mt-6">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search products…"
+          className="w-full max-w-sm rounded-lg border border-ink-900/15 px-3 py-2 text-sm"
+        />
+      </div>
 
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[220px_1fr]">
         {/* Sidebar */}
@@ -126,7 +149,7 @@ export default function Shop() {
         {/* Grid */}
         <div>
           <div className="mb-6 flex items-center justify-between">
-            <p className="text-sm text-ink-700">{products.length} products</p>
+            <p className="text-sm text-ink-700">{visibleProducts.length} products</p>
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as SortOption)}
@@ -142,11 +165,20 @@ export default function Shop() {
 
           {loading ? (
             <p className="text-ink-700">Loading products…</p>
-          ) : products.length === 0 ? (
-            <p className="text-ink-700">No products found.</p>
+          ) : visibleProducts.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-ink-900/15 py-16 text-center">
+              <p className="text-ink-900">No products found{query ? ` for "${query}"` : ''}.</p>
+              <p className="mt-1 text-sm text-ink-700">
+                Try a different search, or{' '}
+                <Link to="/contact" className="text-brand-600 hover:underline">
+                  request a quote
+                </Link>{' '}
+                for what you need.
+              </p>
+            </div>
           ) : (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              {products.map((p) => (
+              {visibleProducts.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
             </div>

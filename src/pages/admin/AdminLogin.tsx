@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '@/lib/supabaseClient'
+import { PasswordInput } from '@/components/PasswordInput'
 
 export default function AdminLogin() {
   const navigate = useNavigate()
@@ -40,7 +41,12 @@ export default function AdminLogin() {
       <h1 className="font-display text-2xl font-semibold text-ink-900">Admin Sign In</h1>
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <input name="email" type="email" placeholder="Email" required className="w-full rounded-lg border border-ink-900/15 px-3 py-2" />
-        <input name="password" type="password" placeholder="Password" required className="w-full rounded-lg border border-ink-900/15 px-3 py-2" />
+        <PasswordInput name="password" placeholder="Password" required autoComplete="current-password" />
+        <div className="text-right">
+          <Link to="/forgot-password" className="text-xs font-medium text-brand-600 hover:underline">
+            Forgot password?
+          </Link>
+        </div>
         {error && <p className="text-sm text-red-600">{error}</p>}
         <button
           type="submit"

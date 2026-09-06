@@ -94,9 +94,10 @@ export function useProduct(slug: string | undefined) {
     supabase
       .from('products')
       .select(
-        '*, category:categories(*), variants:product_variants(*), price_tiers:product_price_tiers(*), print_locations:print_locations(*)',
+        '*, category:categories(*), variants:product_variants(*), price_tiers:product_price_tiers(*), print_locations:print_locations(*), images:product_images(*)',
       )
       .eq('slug', slug)
+      .order('sort_order', { referencedTable: 'product_images' })
       .single()
       .then(({ data, error }) => {
         if (cancelled) return

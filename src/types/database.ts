@@ -22,6 +22,7 @@ export interface Product {
   slug: string
   description: string | null
   base_price: number
+  compare_at_price: number | null
   image_url: string | null
   is_featured: boolean
   is_customizable: boolean
@@ -31,6 +32,14 @@ export interface Product {
   variants?: ProductVariant[]
   print_locations?: PrintLocation[]
   price_tiers?: PriceTier[]
+  images?: ProductImage[]
+}
+
+export interface ProductImage {
+  id: string
+  product_id: string
+  url: string
+  sort_order: number
 }
 
 export interface PrintLocation {

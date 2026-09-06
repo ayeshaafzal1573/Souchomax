@@ -14,6 +14,7 @@ export default function ProductDetail() {
   const [material, setMaterial] = useState('')
   const [quantity, setQuantity] = useState(1)
   const [added, setAdded] = useState(false)
+  const [activeImage, setActiveImage] = useState<string | null>(null)
 
   const variants = product?.variants ?? []
   const sizes = useMemo(() => Array.from(new Set(variants.map((v) => v.size).filter(Boolean))), [variants])
@@ -41,14 +42,21 @@ export default function ProductDetail() {
       </div>
     )
 
+  const gallery = [product.image_url, ...(product.images ?? []).map((i) => i.url)].filter(
+    (u): u is string => !!u,
+  )
+  const mainImage = activeImage ?? gallery[0] ?? null
+
   const needsSelection = variants.length > 0 && !selectedVariant
   const baseUnitPrice = selectedVariant?.price_override ?? product.base_price
   const tiers = product.price_tiers ?? []
   const price = resolveUnitPrice(baseUnitPrice, tiers, quantity)
   const tierMessage = nextTierMessage(tiers, quantity)
 
+  const outOfStock = selectedVariant ? selectedVariant.stock_qty <= 0 : false
+
   function handleAddToCart() {
-    if (needsSelection) return
+    if (needsSelection || outOfStock) return
     addItem(product!, selectedVariant ?? null, quantity, price)
     setAdded(true)
     setTimeout(() => setAdded(false), 2000)
@@ -56,10 +64,41 @@ export default function ProductDetail() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <nav className="mb-6 flex flex-wrap items-center gap-1 text-xs text-ink-700/70">
+        <Link to="/" className="hover:text-brand-600">Home</Link>
+        <span aria-hidden>/</span>
+        <Link to="/shop" className="hover:text-brand-600">Shop</Link>
+        {product.category && (
+          <>
+            <span aria-hidden>/</span>
+            <Link to={`/shop/${product.category.slug}`} className="hover:text-brand-600">
+              {product.category.name}
+            </Link>
+          </>
+        )}
+        <span aria-hidden>/</span>
+        <span className="text-ink-900">{product.name}</span>
+      </nav>
+
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
-        <div className="aspect-square overflow-hidden rounded-2xl bg-ink-900/5">
-          {product.image_url && (
-            <img src={product.image_url} alt={product.name} className="h-full w-full object-cover" />
+        <div>
+          <div className="aspect-square overflow-hidden rounded-2xl bg-ink-900/5">
+            {mainImage && <img src={mainImage} alt={product.name} className="h-full w-full object-cover" />}
+          </div>
+          {gallery.length > 1 && (
+            <div className="mt-3 flex gap-2">
+              {gallery.map((url) => (
+                <button
+                  key={url}
+                  onClick={() => setActiveImage(url)}
+                  className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 ${
+                    url === mainImage ? 'border-brand-600' : 'border-transparent'
+                  }`}
+                >
+                  <img src={url} alt="" className="h-full w-full object-cover" />
+                </button>
+              ))}
+            </div>
           )}
         </div>
 
@@ -127,38 +166,88 @@ export default function ProductDetail() {
               </div>
             )}
 
-            <div className="flex items-center gap-3">
-              <span className="text-sm font-medium text-ink-900">Qty</span>
-              <input
-                type="number"
-                min={1}
-                value={quantity}
-                onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))}
-                className="w-20 rounded-lg border border-ink-900/15 px-3 py-1.5"
-              />
+            <div>
+              <span className="mb-2 block text-sm font-medium text-ink-900">Quantity</span>
+              <div className="inline-flex items-center rounded-full border border-ink-900/15">
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  aria-label="Decrease quantity"
+                  className="flex h-10 w-10 items-center justify-center text-lg text-ink-900 hover:text-brand-600"
+                >
+                  −
+                </button>
+                <input
+                  type="number"
+                  min={1}
+                  value={quantity}
+                  onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))}
+                  className="w-14 border-x border-ink-900/15 py-1.5 text-center outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => q + 1)}
+                  aria-label="Increase quantity"
+                  className="flex h-10 w-10 items-center justify-center text-lg text-ink-900 hover:text-brand-600"
+                >
+                  +
+                </button>
+              </div>
             </div>
           </div>
+
+          {selectedVariant && (
+            <p className="mt-4 text-sm text-ink-700">
+              Selected: <span className="font-medium text-ink-900">{[selectedVariant.size, selectedVariant.color, selectedVariant.material].filter(Boolean).join(' / ')}</span>
+              {' · '}
+              {selectedVariant.stock_qty > 10 ? (
+                <span className="text-green-700">In stock</span>
+              ) : selectedVariant.stock_qty > 0 ? (
+                <span className="text-amber-600">Only {selectedVariant.stock_qty} left</span>
+              ) : (
+                <span className="text-red-600">Out of stock</span>
+              )}
+            </p>
+          )}
 
           {needsSelection && (
             <p className="mt-4 text-sm text-red-600">Please select all options above.</p>
           )}
 
           {product.is_customizable ? (
-            <Link
-              to={`/product/${product.slug}/customize`}
-              className="mt-6 inline-block w-full rounded-full bg-brand-600 px-6 py-3 text-center font-medium text-white hover:bg-brand-700 sm:w-auto"
-            >
-              Customize This Product
-            </Link>
+            needsSelection ? (
+              <button
+                disabled
+                className="mt-6 w-full cursor-not-allowed rounded-full bg-brand-600/50 px-6 py-3 text-center font-medium text-white sm:w-auto"
+              >
+                Customize This Product
+              </button>
+            ) : (
+              <Link
+                to={`/product/${product.slug}/customize`}
+                state={{ variantId: selectedVariant?.id ?? null, quantity }}
+                className="mt-6 inline-block w-full rounded-full bg-brand-600 px-6 py-3 text-center font-medium text-white hover:bg-brand-700 sm:w-auto"
+              >
+                Customize This Product
+              </Link>
+            )
           ) : (
             <button
               onClick={handleAddToCart}
-              disabled={needsSelection}
-              className="mt-6 w-full rounded-full bg-brand-600 px-6 py-3 font-medium text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+              disabled={needsSelection || outOfStock}
+              className={`mt-6 w-full rounded-full px-6 py-3 font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto ${
+                added ? 'animate-bump bg-green-600' : 'bg-brand-600 hover:bg-brand-700'
+              }`}
             >
-              {added ? 'Added ✓' : 'Add to Cart'}
+              {outOfStock ? 'Out of Stock' : added ? 'Added ✓' : 'Add to Cart'}
             </button>
           )}
+
+          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-ink-900/10 pt-5 text-xs text-ink-700/70">
+            <span className="flex items-center gap-1.5">🔒 Secure checkout</span>
+            <span className="flex items-center gap-1.5">🚚 Fast production & shipping</span>
+            <span className="flex items-center gap-1.5">💬 Real support if you need help</span>
+          </div>
         </div>
       </div>
     </div>

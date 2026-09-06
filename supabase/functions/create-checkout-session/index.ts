@@ -26,16 +26,35 @@ interface CartLine {
   quantity: number
 }
 
+interface CustomerInfo {
+  name?: string
+  email?: string
+  phone?: string
+  company?: string
+  address?: {
+    line1?: string
+    line2?: string
+    city?: string
+    province?: string
+    postalCode?: string
+    country?: string
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
   }
 
   try {
-    const { items, successUrl, cancelUrl } = (await req.json()) as {
+    const { items, successUrl, cancelUrl, customer, shippingFee, shippingMethod, notes } = (await req.json()) as {
       items: CartLine[]
       successUrl: string
       cancelUrl: string
+      customer?: CustomerInfo
+      shippingFee?: number
+      shippingMethod?: string
+      notes?: string
     }
 
     if (!items?.length) {
@@ -74,13 +93,32 @@ Deno.serve(async (req) => {
       }
     })
 
+    if (shippingFee && shippingFee > 0) {
+      lineItems.push({
+        price_data: {
+          currency: 'usd',
+          product_data: { name: `Shipping${shippingMethod ? ` (${shippingMethod})` : ''}` },
+          unit_amount: Math.round(shippingFee * 100),
+        },
+        quantity: 1,
+      })
+    }
+
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       line_items: lineItems,
       success_url: successUrl,
       cancel_url: cancelUrl,
+      customer_email: customer?.email,
+      phone_number_collection: { enabled: true },
       shipping_address_collection: { allowed_countries: ['US', 'CA'] },
-      metadata: { cart: JSON.stringify(items) },
+      metadata: {
+        cart: JSON.stringify(items),
+        customerName: customer?.name ?? '',
+        customerCompany: customer?.company ?? '',
+        shippingMethod: shippingMethod ?? '',
+        notes: (notes ?? '').slice(0, 450),
+      },
     })
 
     return new Response(JSON.stringify({ url: session.url }), {

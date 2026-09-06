@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '@/lib/supabaseClient'
+import { PasswordInput } from '@/components/PasswordInput'
 
 export default function Signup() {
   const navigate = useNavigate()
@@ -28,7 +29,7 @@ export default function Signup() {
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <input name="fullName" placeholder="Full name" required className="w-full rounded-lg border border-ink-900/15 px-3 py-2" />
         <input name="email" type="email" placeholder="Email" required className="w-full rounded-lg border border-ink-900/15 px-3 py-2" />
-        <input name="password" type="password" placeholder="Password" minLength={6} required className="w-full rounded-lg border border-ink-900/15 px-3 py-2" />
+        <PasswordInput name="password" placeholder="Password" minLength={6} required autoComplete="new-password" />
         {error && <p className="text-sm text-red-600">{error}</p>}
         <button
           type="submit"

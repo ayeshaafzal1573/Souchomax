@@ -12,7 +12,13 @@ export default function Contact() {
       <div className="mt-8">
         <QuoteForm />
       </div>
-      <div className="mt-10 grid grid-cols-1 gap-6 text-sm text-ink-700 sm:grid-cols-2">
+      <div className="mt-10 grid grid-cols-1 gap-6 text-sm text-ink-700 sm:grid-cols-3">
+        <div>
+          <p className="font-semibold text-ink-900">Phone</p>
+          <a href="tel:+16472416156" className="hover:text-brand-600">
+            (647) 241-6156
+          </a>
+        </div>
         <div>
           <p className="font-semibold text-ink-900">Email</p>
           <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-brand-600">

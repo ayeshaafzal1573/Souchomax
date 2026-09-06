@@ -6,27 +6,26 @@ const COLUMNS = [
     title: 'Shop',
     links: [
       { to: '/shop/apparel', label: 'Custom Apparel' },
-      { to: '/shop/business-printing', label: 'Business Cards' },
-      { to: '/shop/business-printing', label: 'Flyers & Brochures' },
-      { to: '/shop/signs-banners', label: 'Signs & Banners' },
+      { to: '/shop/business-printing', label: 'Business Printing' },
       { to: '/shop/promotional-products', label: 'Promotional Products' },
-      { to: '/shop/branding', label: 'Stickers & Labels' },
+      { to: '/shop/signs-banners', label: 'Signs & Banners' },
+      { to: '/shop/embroidery', label: 'Embroidery' },
     ],
   },
   {
-    title: 'Design & Support',
+    title: 'Services',
     links: [
-      { to: '/design-services', label: 'Upload Your Design' },
-      { to: '/design-services', label: 'Design Services' },
+      { to: '/branding-design', label: 'Branding & Design' },
+      { to: '/web-marketing', label: 'Web & Digital Marketing' },
+      { to: '/portfolio', label: 'Portfolio' },
       { to: '/contact', label: 'Request a Quote' },
-      { to: '/faqs', label: 'FAQs' },
     ],
   },
   {
     title: 'Company',
     links: [
       { to: '/about', label: 'About Sochmax' },
-      { to: '/about', label: 'Our Work' },
+      { to: '/faqs', label: 'FAQs' },
       { to: '/terms', label: 'Terms & Conditions' },
       { to: '/privacy', label: 'Privacy Policy' },
       { to: '/shipping-returns', label: 'Shipping & Returns' },
@@ -92,16 +91,19 @@ export function Footer() {
         ))}
 
         <div>
-          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-brand-200">Company</h3>
+          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-brand-200">Contact</h3>
           <ul className="space-y-2 text-sm">
-            <li>Phone: 000-000-0000</li>
             <li>
-              Email:{' '}
+              <a href="tel:+16472416156" className="hover:text-brand-200">
+                (647) 241-6156
+              </a>
+            </li>
+            <li>
               <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-brand-200">
                 {CONTACT_EMAIL}
               </a>
             </li>
-            <li>Address: United States</li>
+            <li>Toronto, Ontario, Canada</li>
           </ul>
         </div>
       </div>
