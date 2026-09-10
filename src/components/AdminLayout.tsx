@@ -32,7 +32,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             <button
               onClick={async () => {
                 await signOut()
-                navigate('/admin/login')
+                navigate('/login')
               }}
               className="rounded-full border border-white/20 px-4 py-1.5 font-medium text-white hover:border-brand-500 hover:text-brand-200"
             >
