@@ -361,12 +361,12 @@ export default function Customize() {
       <div className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-2">
         {/* Mockup + drag canvas */}
         <div>
-          <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-ink-900/5">
+          <div className="relative w-full overflow-hidden rounded-2xl bg-ink-900/5">
             {activeLocation?.mockup_image_url && (
               <img
                 src={activeLocation.mockup_image_url}
                 alt={activeLocation.name}
-                className="absolute inset-0 h-full w-full object-cover"
+                className="block w-full h-auto"
               />
             )}
             {activeLocation && (

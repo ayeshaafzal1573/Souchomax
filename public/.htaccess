@@ -1,0 +1,27 @@
+# Force index.html to win even if a leftover WordPress index.php still
+# exists in public_html — Apache/LiteSpeed default to preferring index.php,
+# which is why the old site can keep showing up after uploading this build.
+DirectoryIndex index.html index.php
+
+# Sochmax Kreative is a single-page React app — every route (like /shop or
+# /product/some-item) is handled by src/App.tsx in the browser, not by a real
+# file on the server. Without this rule, refreshing any page but the
+# homepage would 404 on Apache/LiteSpeed hosting (Hostinger included).
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Let real files and folders (js/css/images, etc.) load normally.
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Everything else falls back to index.html so React Router can take over.
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+# Force HTTPS (Hostinger issues a free SSL certificate for the domain).
+<IfModule mod_rewrite.c>
+  RewriteCond %{HTTPS} off
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
