@@ -38,7 +38,6 @@ import Account from '@/pages/Account'
 // ever needed by a fraction of visits, so they ship as separate chunks
 // instead of bloating the bundle everyone downloads on first load.
 const Customize = lazy(() => import('@/pages/Customize'))
-const AdminLogin = lazy(() => import('@/pages/admin/AdminLogin'))
 const Dashboard = lazy(() => import('@/pages/admin/Dashboard'))
 const AdminProducts = lazy(() => import('@/pages/admin/Products'))
 const AdminOrders = lazy(() => import('@/pages/admin/Orders'))
@@ -96,7 +95,6 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Route>
 
-      <Route path="admin/login" element={<AdminLogin />} />
       <Route
         path="admin"
         element={

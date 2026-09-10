@@ -15,7 +15,7 @@ export function ProtectedRoute({
     return <div className="flex min-h-[50vh] items-center justify-center text-ink-700">Loading…</div>
   }
   if (!user) {
-    return <Navigate to={requireAdmin ? '/admin/login' : '/login'} replace />
+    return <Navigate to="/login" replace />
   }
   if (requireAdmin && !isAdmin) {
     return <Navigate to="/" replace />
