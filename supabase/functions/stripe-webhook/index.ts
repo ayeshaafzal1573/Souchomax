@@ -35,7 +35,10 @@ Deno.serve(async (req) => {
 
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object as Stripe.Checkout.Session
-    const cart = JSON.parse(session.metadata?.cart ?? '[]') as Array<{
+
+    // The cart (with its full customization payloads) lives in
+    // pending_checkouts, not Stripe metadata — see create-checkout-session.
+    let cart: Array<{
       productId: string
       variantId: string | null
       quantity: number
@@ -43,7 +46,20 @@ Deno.serve(async (req) => {
       // as unknown here since Deno functions don't share a module graph with
       // the frontend; it's only round-tripped into order_items, never read.
       customization: Record<string, unknown> | null
-    }>
+    }> = []
+    const cartId = session.metadata?.cartId
+    if (cartId) {
+      const { data: pendingCheckout, error: pendingCheckoutError } = await supabaseAdmin
+        .from('pending_checkouts')
+        .select('cart')
+        .eq('id', cartId)
+        .single()
+      if (pendingCheckoutError) {
+        console.error('Failed to load pending checkout', pendingCheckoutError)
+      } else {
+        cart = pendingCheckout.cart
+      }
+    }
 
     const { data: order, error: orderError } = await supabaseAdmin
       .from('orders')
@@ -93,6 +109,11 @@ Deno.serve(async (req) => {
 
       const { error: itemsError } = await supabaseAdmin.from('order_items').insert(orderItems)
       if (itemsError) console.error('Failed to insert order_items', itemsError)
+    }
+
+    // Cart's been copied into order_items now — no reason to keep it around.
+    if (cartId) {
+      await supabaseAdmin.from('pending_checkouts').delete().eq('id', cartId)
     }
   }
 

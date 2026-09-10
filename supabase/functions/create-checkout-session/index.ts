@@ -104,6 +104,16 @@ Deno.serve(async (req) => {
       })
     }
 
+    // Stripe metadata values top out at 500 characters, and a customized
+    // cart's design URLs/placements blow well past that. Park the cart in
+    // its own row instead and hand the webhook just the id to look it up.
+    const { data: pendingCheckout, error: pendingCheckoutError } = await supabaseAdmin
+      .from('pending_checkouts')
+      .insert({ cart: items })
+      .select('id')
+      .single()
+    if (pendingCheckoutError) throw pendingCheckoutError
+
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       line_items: lineItems,
@@ -113,7 +123,7 @@ Deno.serve(async (req) => {
       phone_number_collection: { enabled: true },
       shipping_address_collection: { allowed_countries: ['US', 'CA'] },
       metadata: {
-        cart: JSON.stringify(items),
+        cartId: pendingCheckout.id,
         customerName: customer?.name ?? '',
         customerCompany: customer?.company ?? '',
         shippingMethod: shippingMethod ?? '',
