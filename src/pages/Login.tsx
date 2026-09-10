@@ -13,13 +13,22 @@ export default function Login() {
     setLoading(true)
     setError(null)
     const form = new FormData(e.currentTarget)
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
       email: String(form.get('email')),
       password: String(form.get('password')),
     })
+    if (error) {
+      setError(error.message)
+      setLoading(false)
+      return
+    }
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', data.user.id)
+      .single()
     setLoading(false)
-    if (error) setError(error.message)
-    else navigate('/account')
+    navigate(profile?.role === 'admin' ? '/admin' : '/account')
   }
 
   return (
