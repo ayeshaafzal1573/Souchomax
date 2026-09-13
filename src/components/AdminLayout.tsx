@@ -9,6 +9,7 @@ const LINKS = [
   { to: '/admin/quote-requests', label: 'Quote Requests', icon: '✉️' },
   { to: '/admin/customers', label: 'Customers', icon: '👤' },
   { to: '/admin/bundles', label: 'Bundles', icon: '🎁' },
+  { to: '/admin/testimonials', label: 'Reviews', icon: '⭐' },
 ]
 
 export function AdminLayout({ children }: { children: ReactNode }) {

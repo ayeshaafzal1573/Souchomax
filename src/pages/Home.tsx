@@ -2,62 +2,75 @@ import { Link } from 'react-router-dom'
 import { QuoteForm } from '@/components/QuoteForm'
 import { Eyebrow } from '@/components/Eyebrow'
 import { ProductCard } from '@/components/ProductCard'
+import { Testimonials } from '@/components/Testimonials'
 import { useProducts } from '@/hooks/useProducts'
 
-const FEATURES = [
-  { icon: '🏅', title: 'Premium Quality', desc: 'Professional print results' },
-  { icon: '✏️', title: 'Easy Customization', desc: 'Upload your artwork' },
-  { icon: '📦', title: 'Bulk Order Savings', desc: 'Made for growing businesses' },
-  { icon: '🎨', title: 'Design Support', desc: 'Help when you need it' },
-]
+const TRUST_LINE = ['Serving Toronto & GTA', 'Bulk Pricing', 'Design Support', 'Custom Orders']
 
-const SHOP_CATEGORIES = [
-  { eyebrow: 'Shop', name: 'Custom Apparel', image: '/shirt.png', to: '/shop/apparel' },
-  { eyebrow: 'Shop', name: 'Business Printing', image: '/business-card.png', to: '/shop/business-printing' },
-  { eyebrow: 'Shop', name: 'Promotional Products', image: '/promp.png', to: '/shop/promotional-products' },
-  { eyebrow: 'Shop', name: 'Signs & Banners', image: '/signs-and-banner.png', to: '/shop/signs-banners' },
-]
-
-const SERVICE_CATEGORIES = [
+const CATEGORIES = [
   {
-    icon: '💻',
-    name: 'Web & Digital Marketing',
-    desc: 'Websites, SEO, and marketing support',
-    to: '/web-marketing',
-    image: '/web-design.jpeg',
+    name: 'Custom Apparel',
+    desc: 'T-Shirts, Hoodies, Polos, Caps',
+    image: '/shirt.png',
+    to: '/shop/apparel',
+    cta: 'View Products',
   },
   {
-    icon: '🎨',
-    name: 'Branding & Graphic Design',
-    desc: 'Logo design, graphic design, brand identity',
-    to: '/branding-design',
+    name: 'Business Printing',
+    desc: 'Business Cards, Flyers, Brochures, Certificates',
+    image: '/business-card.png',
+    to: '/shop/business-printing',
+    cta: 'View Products',
+  },
+  {
+    name: 'Promotional Products',
+    desc: 'Mugs, Tumblers, Pens, Gifts',
+    image: '/promp.png',
+    to: '/shop/promotional-products',
+    cta: 'View Products',
+  },
+  {
+    name: 'Signs & Banners',
+    desc: 'Roll-Up Banners, Vinyl Banners, Lawn Signs',
+    image: '/signs-and-banner.png',
+    to: '/shop/signs-banners',
+    cta: 'View Products',
+  },
+  {
+    name: 'Embroidery',
+    desc: 'Caps, Towels, Uniforms, Polos',
+    image: '/studio-cap.png',
+    to: '/shop/embroidery',
+    cta: 'View Products',
+  },
+  {
+    name: 'Branding & Design',
+    desc: 'Logos, Graphics, Brand Identity',
     image: '/brand-and-graphics.jpeg',
+    to: '/branding-design',
+    cta: 'Explore',
   },
 ]
 
-const WHY_SOCHMAX = [
-  { title: 'Premium Print Quality', desc: 'Sharp details, vibrant finishes and consistent quality across every order.' },
-  { title: 'Built For Your Brand', desc: 'Choose the products, materials and finishes that match your business.' },
-  { title: 'Made Your Way', desc: 'Upload your design, choose your options and create products around your brand.' },
+const CUSTOM_STEPS = [
+  { icon: '🛍️', title: 'Choose Your Product', desc: 'Select the item, colour, size and quantity.' },
+  { icon: '📤', title: 'Upload Your Design', desc: 'Upload your logo, artwork or design.' },
+  { icon: '👁️', title: 'Preview Your Product', desc: 'Position the design and view a digital mockup.' },
+  { icon: '✅', title: 'Approve & Order', desc: 'Confirm the design, pricing and checkout.' },
 ]
 
-const WHY_CHOOSE_US = [
-  {
-    title: 'Made to your specs',
-    desc: 'Choose your products, sizes, finishes and quantities to match your exact needs.',
-  },
-  {
-    title: 'Scales with your business',
-    desc: 'From startup essentials to bulk promotional orders, we make branding simple.',
-  },
-  {
-    title: 'Proofs before print',
-    desc: 'Fast turnaround with online proofs before anything ever goes to production.',
-  },
-  {
-    title: 'Consistent quality',
-    desc: 'Professional materials, sharp finishes, and consistent results across every order.',
-  },
+const RECENT_WORK = [
+  { image: '/banner-home.png', category: 'Apparel & Merch', title: 'Branded Merchandise Set' },
+  { image: '/why-souchomax.png', category: 'Signage & Print', title: 'In-House Print Production' },
+  { image: '/banner-2.png', category: 'Apparel & Accessories', title: 'Branded Apparel & Accessories' },
+]
+
+const TRUST_STRIP = [
+  'Toronto & GTA Service',
+  'Secure Payments',
+  'Bulk Pricing',
+  'Professional Design Support',
+  'Local Pickup',
 ]
 
 export default function Home() {
@@ -66,15 +79,15 @@ export default function Home() {
   return (
     <div className="bg-white">
       {/* Hero */}
-      <section className="bg-cream-100">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:gap-6 lg:px-8 lg:py-24">
+      <section className="bg-ink-900">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:gap-10 lg:px-8 lg:py-24">
           <div className="max-w-xl">
-            <h1 className="font-display text-4xl font-bold leading-tight text-ink-900 sm:text-5xl">
+            <h1 className="font-display text-4xl font-bold leading-tight text-white sm:text-5xl">
               Print It. Brand It. Grow It.
             </h1>
-            <p className="mt-5 max-w-md text-ink-700/80">
-              Custom printing, branded apparel, signage, promotional products, web design and marketing — all
-              in one place.
+            <p className="mt-5 max-w-md text-white/70">
+              Custom apparel, printing, promotional products, signage and branding solutions for businesses,
+              organizations and events across Toronto and the GTA.
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
               <Link
@@ -85,53 +98,55 @@ export default function Home() {
               </Link>
               <Link
                 to="/shop?customizable=1"
-                className="inline-flex items-center gap-2 rounded-full border border-ink-900 px-7 py-3.5 text-sm font-semibold uppercase tracking-wide text-ink-900 transition-colors hover:border-brand-600 hover:text-brand-600"
+                className="inline-flex items-center gap-2 rounded-full border border-white/30 px-7 py-3.5 text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:border-brand-500 hover:text-brand-200"
               >
                 Upload Your Design
               </Link>
               <Link
                 to="/contact"
-                className="inline-flex items-center gap-2 rounded-full border border-ink-900 px-7 py-3.5 text-sm font-semibold uppercase tracking-wide text-ink-900 transition-colors hover:border-brand-600 hover:text-brand-600"
+                className="inline-flex items-center gap-2 rounded-full border border-white/30 px-7 py-3.5 text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:border-brand-500 hover:text-brand-200"
               >
-                Get A Quote
+                Request a Quote
               </Link>
             </div>
-          </div>
-          <div>
-            <img src="/banner-home.png" alt="Sochmax Kreative branded apparel and promo products" className="w-full rounded-2xl" />
-          </div>
-        </div>
-
-        {/* Feature strip */}
-        <div className="bg-ink-900">
-          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-6 sm:px-6 md:grid-cols-4 lg:px-8">
-            {FEATURES.map((f) => (
-              <div key={f.title} className="flex items-center gap-3">
-                <span className="text-xl" aria-hidden>
-                  {f.icon}
+            <p className="mt-6 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold uppercase tracking-wide text-white/50">
+              {TRUST_LINE.map((item, i) => (
+                <span key={item} className="flex items-center gap-2.5">
+                  {i > 0 && <span aria-hidden>•</span>}
+                  {item}
                 </span>
-                <div>
-                  <p className="text-sm font-semibold text-brand-200">{f.title}</p>
-                  <p className="text-xs text-white/60">{f.desc}</p>
-                </div>
-              </div>
-            ))}
+              ))}
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-white p-6">
+              <img src="/studio-black-tshirt.png" alt="Sochmax Kreative custom printed t-shirt" className="h-full w-full object-contain" />
+            </div>
+            <div className="flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-ink-900 ring-1 ring-white/10">
+              <img src="/signs-and-banner.png" alt="Sochmax Kreative roll-up banner and sign" className="h-full w-full object-contain" />
+            </div>
+            <div className="flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-cream-100 p-5">
+              <img src="/promp.png" alt="Sochmax Kreative branded mugs, tote and promotional products" className="h-full w-full object-contain" />
+            </div>
+            <div className="flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-white p-6">
+              <img src="/premium-business-card.png" alt="Sochmax Kreative business cards" className="h-full w-full object-contain" />
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Main service categories */}
+      {/* Six main categories */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <Eyebrow>What We Do</Eyebrow>
         <h2 className="mt-3 text-center font-display text-3xl font-bold text-brand-600 sm:text-4xl">
           Everything Your Brand Needs
         </h2>
         <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {SHOP_CATEGORIES.map((cat) => (
+          {CATEGORIES.map((cat) => (
             <Link
               key={cat.name}
               to={cat.to}
-              className="group flex flex-col overflow-hidden rounded-2xl bg-cream-50 transition-shadow hover:shadow-lg"
+              className="group flex flex-col overflow-hidden rounded-2xl border border-ink-900/5 bg-cream-50 shadow-sm transition-shadow hover:shadow-lg"
             >
               <div className="flex aspect-[4/3] items-center justify-center bg-white">
                 <img
@@ -140,39 +155,141 @@ export default function Home() {
                   className="h-2/3 w-2/3 object-contain transition-transform duration-300 group-hover:scale-105"
                 />
               </div>
-              <div className="flex flex-1 items-center justify-between gap-3 p-5">
+              <div className="flex flex-1 flex-col gap-1 p-5">
                 <h3 className="font-display text-lg font-bold text-ink-900">{cat.name}</h3>
-                <span className="text-sm font-semibold uppercase tracking-wide text-brand-600">Shop →</span>
-              </div>
-            </Link>
-          ))}
-          {SERVICE_CATEGORIES.map((svc) => (
-            <Link
-              key={svc.name}
-              to={svc.to}
-              className="group relative flex aspect-[4/3] flex-col justify-between overflow-hidden rounded-2xl p-6 text-white transition-transform hover:-translate-y-1"
-            >
-              <img
-                src={svc.image}
-                alt=""
-                aria-hidden
-                className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink-900/90 via-ink-900/20 to-transparent" />
-              <span className="relative text-3xl" aria-hidden>
-                {svc.icon}
-              </span>
-              <div className="relative">
-                <h3 className="font-display text-lg font-bold">{svc.name}</h3>
-                <p className="mt-1 text-sm text-white/60">{svc.desc}</p>
-                <span className="mt-4 inline-block text-sm font-semibold uppercase tracking-wide text-brand-200">
-                  Learn More →
+                <p className="text-sm text-ink-700/70">{cat.desc}</p>
+                <span className="mt-3 text-sm font-semibold uppercase tracking-wide text-brand-600">
+                  {cat.cta} →
                 </span>
               </div>
             </Link>
           ))}
         </div>
       </section>
+
+      {/* Create Your Custom Product */}
+      <section className="bg-ink-900 py-16 text-white lg:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Eyebrow>Custom Order Workflow</Eyebrow>
+          <h2 className="mt-3 text-center font-display text-3xl font-bold sm:text-4xl">
+            Create Your Custom Product
+          </h2>
+          <p className="mx-auto mt-4 max-w-2xl text-center text-white/60">
+            From picking a product to holding the finished order, here's how easy it is to bring your design to
+            life.
+          </p>
+          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {CUSTOM_STEPS.map((step, i) => (
+              <div key={step.title} className="relative rounded-2xl border border-white/10 bg-white/5 p-6">
+                <span className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-200">
+                  Step {i + 1}
+                </span>
+                <span className="mt-3 block text-3xl" aria-hidden>
+                  {step.icon}
+                </span>
+                <h3 className="mt-3 font-display text-lg font-bold">{step.title}</h3>
+                <p className="mt-2 text-sm text-white/60">{step.desc}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-10 text-center">
+            <Link
+              to="/shop?customizable=1"
+              className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-8 py-3.5 text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-brand-700"
+            >
+              Start Customizing →
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Products / Best Sellers */}
+      <section className="py-16 lg:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Eyebrow>Best Sellers</Eyebrow>
+          <h2 className="mt-3 text-center font-display text-3xl font-bold text-ink-900 sm:text-4xl">
+            Featured Products
+          </h2>
+          <p className="mx-auto mt-4 max-w-2xl text-center text-ink-700/80">
+            Real products, starting prices — the items our customers order again and again.
+          </p>
+          {featured.length > 0 ? (
+            <div className="mt-12 grid grid-cols-2 gap-6 lg:grid-cols-4">
+              {featured.slice(0, 4).map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          ) : (
+            <p className="mt-12 text-center text-sm text-ink-700">
+              Mark products "Featured" in the admin panel to show them here.
+            </p>
+          )}
+          <div className="mt-8 text-center">
+            <Link to="/shop" className="text-sm font-semibold text-brand-600 hover:underline">
+              View All Products →
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Recent Work */}
+      <section className="bg-cream-100 py-16 lg:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Eyebrow>Recent Work</Eyebrow>
+          <h2 className="mt-3 text-center font-display text-3xl font-bold text-ink-900 sm:text-4xl">
+            Real Projects, Real Results.
+          </h2>
+          <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {RECENT_WORK.map((item) => (
+              <div key={item.image} className="group overflow-hidden rounded-2xl border border-ink-900/10 bg-white">
+                <div className="aspect-[4/3] overflow-hidden bg-ink-900/5">
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                </div>
+                <div className="p-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.15em] text-brand-600">
+                    {item.category}
+                  </p>
+                  <p className="mt-1 font-display font-semibold text-ink-900">{item.title}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-8 text-center">
+            <Link to="/portfolio" className="text-sm font-semibold text-brand-600 hover:underline">
+              View Full Portfolio →
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Customer Reviews */}
+      <section className="py-16 lg:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Eyebrow>Customer Reviews</Eyebrow>
+          <h2 className="mt-3 text-center font-display text-3xl font-bold text-ink-900 sm:text-4xl">
+            Trusted By Businesses Like Yours.
+          </h2>
+          <div className="mt-12">
+            <Testimonials />
+          </div>
+        </div>
+      </section>
+
+      {/* Trust strip */}
+      <div className="bg-ink-900">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-3 gap-y-2 px-4 py-6 text-center text-xs font-semibold uppercase tracking-wide text-white/70 sm:px-6 lg:px-8">
+          {TRUST_STRIP.map((item, i) => (
+            <span key={item} className="flex items-center gap-3">
+              {i > 0 && <span aria-hidden className="text-brand-200">|</span>}
+              {item}
+            </span>
+          ))}
+        </div>
+      </div>
 
       {/* We build brand presence */}
       <section className="bg-cream-100">
@@ -203,57 +320,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Print. Design. Brand. Grow. */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-        <Eyebrow>Why Sochmax</Eyebrow>
-        <h2 className="mt-3 text-center font-display text-3xl font-bold text-ink-900 sm:text-4xl">
-          Print. Design. Brand. Grow.
-        </h2>
-        <p className="mx-auto mt-4 max-w-2xl text-center text-ink-700/80">
-          From everyday print essentials to custom apparel and branded merchandise, we help businesses create a
-          consistent, professional presence with quality they can rely on.
-        </p>
-        <img
-          src="/why-souchomax.png"
-          alt="Sochmax Kreative branded apparel, signage and print production"
-          className="mt-10 w-full rounded-2xl"
-        />
-        <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-3">
-          {WHY_SOCHMAX.map((item) => (
-            <div key={item.title}>
-              <h3 className="font-display text-lg font-bold text-ink-900">{item.title}</h3>
-              <p className="mt-2 text-sm text-ink-700/80">{item.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Popular products */}
-      <section className="bg-cream-100 py-16 lg:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Eyebrow>Popular Products</Eyebrow>
-          <h2 className="mt-3 text-center font-display text-3xl font-bold text-ink-900 sm:text-4xl">
-            Made To Put Your Brand Everywhere.
-          </h2>
-          {featured.length > 0 ? (
-            <div className="mt-12 grid grid-cols-2 gap-6 lg:grid-cols-4">
-              {featured.slice(0, 4).map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </div>
-          ) : (
-            <p className="mt-12 text-center text-sm text-ink-700">
-              Mark products "Featured" in the admin panel to show them here.
-            </p>
-          )}
-          <div className="mt-8 text-center">
-            <Link to="/shop" className="text-sm font-semibold text-brand-600 hover:underline">
-              View All Products →
-            </Link>
-          </div>
-        </div>
-      </section>
-
       {/* Custom quote */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-2">
@@ -278,27 +344,6 @@ export default function Home() {
             </Link>
           </div>
           <QuoteForm />
-        </div>
-      </section>
-
-      {/* Why choose us */}
-      <section className="bg-cream-100 py-16 lg:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Eyebrow>Why Choose Us</Eyebrow>
-          <h2 className="mt-3 text-center font-display text-3xl font-bold text-ink-900 sm:text-4xl">
-            Made For Brands That Want To Stand Out.
-          </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-center text-ink-700/80">
-            Quality printing, creative support and branded products built around your business.
-          </p>
-          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {WHY_CHOOSE_US.map((item) => (
-              <div key={item.title} className="rounded-2xl bg-white p-6 shadow-sm">
-                <h3 className="font-display text-base font-bold text-ink-900">{item.title}</h3>
-                <p className="mt-2 text-sm text-ink-700/80">{item.desc}</p>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
     </div>

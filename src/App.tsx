@@ -44,6 +44,7 @@ const AdminOrders = lazy(() => import('@/pages/admin/Orders'))
 const AdminQuoteRequests = lazy(() => import('@/pages/admin/QuoteRequests'))
 const AdminCustomers = lazy(() => import('@/pages/admin/Customers'))
 const AdminBundles = lazy(() => import('@/pages/admin/Bundles'))
+const AdminTestimonials = lazy(() => import('@/pages/admin/Testimonials'))
 
 function PageFallback() {
   return <div className="mx-auto max-w-7xl px-4 py-24 text-center text-ink-700">Loading…</div>
@@ -140,6 +141,14 @@ export default function App() {
         element={
           <ProtectedRoute requireAdmin>
             <AdminBundles />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="admin/testimonials"
+        element={
+          <ProtectedRoute requireAdmin>
+            <AdminTestimonials />
           </ProtectedRoute>
         }
       />
