@@ -29,7 +29,7 @@ import Terms from '@/pages/Terms'
 import Privacy from '@/pages/Privacy'
 import ShippingReturns from '@/pages/ShippingReturns'
 import NotFound from '@/pages/NotFound'
-import DynamicPage from '@/pages/DynamicPage'
+import DynamicPage, { DynamicOrLegacy } from '@/pages/DynamicPage'
 import Login from '@/pages/Login'
 import Signup from '@/pages/Signup'
 import ForgotPassword from '@/pages/ForgotPassword'
@@ -72,21 +72,21 @@ export default function App() {
         <Route path="checkout/success" element={<CheckoutSuccess />} />
         <Route path="checkout/cancel" element={<CheckoutCancel />} />
         <Route path="contact" element={<Contact />} />
-        <Route path="branding-design" element={<BrandingDesign />} />
-        <Route path="web-marketing" element={<WebMarketing />} />
-        <Route path="portfolio" element={<Portfolio />} />
-        <Route path="bulk-orders" element={<BulkOrders />} />
+        <Route path="branding-design" element={<DynamicOrLegacy slug="branding-design" legacy={<BrandingDesign />} />} />
+        <Route path="web-marketing" element={<DynamicOrLegacy slug="web-marketing" legacy={<WebMarketing />} />} />
+        <Route path="portfolio" element={<DynamicOrLegacy slug="portfolio" legacy={<Portfolio />} />} />
+        <Route path="bulk-orders" element={<DynamicOrLegacy slug="bulk-orders" legacy={<BulkOrders />} />} />
         <Route path="about" element={<About />} />
-        <Route path="faqs" element={<Faqs />} />
-        <Route path="artwork-guidelines" element={<ArtworkGuidelines />} />
-        <Route path="custom-t-shirt-printing-toronto" element={<CustomTShirtPrintingToronto />} />
-        <Route path="printing-services-toronto" element={<PrintingServicesToronto />} />
-        <Route path="promotional-products-toronto" element={<PromotionalProductsToronto />} />
-        <Route path="web-design-toronto" element={<WebDesignToronto />} />
-        <Route path="seo-services-toronto" element={<SeoServicesToronto />} />
-        <Route path="terms" element={<Terms />} />
-        <Route path="privacy" element={<Privacy />} />
-        <Route path="shipping-returns" element={<ShippingReturns />} />
+        <Route path="faqs" element={<DynamicOrLegacy slug="faqs" legacy={<Faqs />} />} />
+        <Route path="artwork-guidelines" element={<DynamicOrLegacy slug="artwork-guidelines" legacy={<ArtworkGuidelines />} />} />
+        <Route path="custom-t-shirt-printing-toronto" element={<DynamicOrLegacy slug="custom-t-shirt-printing-toronto" legacy={<CustomTShirtPrintingToronto />} />} />
+        <Route path="printing-services-toronto" element={<DynamicOrLegacy slug="printing-services-toronto" legacy={<PrintingServicesToronto />} />} />
+        <Route path="promotional-products-toronto" element={<DynamicOrLegacy slug="promotional-products-toronto" legacy={<PromotionalProductsToronto />} />} />
+        <Route path="web-design-toronto" element={<DynamicOrLegacy slug="web-design-toronto" legacy={<WebDesignToronto />} />} />
+        <Route path="seo-services-toronto" element={<DynamicOrLegacy slug="seo-services-toronto" legacy={<SeoServicesToronto />} />} />
+        <Route path="terms" element={<DynamicOrLegacy slug="terms" legacy={<Terms />} />} />
+        <Route path="privacy" element={<DynamicOrLegacy slug="privacy" legacy={<Privacy />} />} />
+        <Route path="shipping-returns" element={<DynamicOrLegacy slug="shipping-returns" legacy={<ShippingReturns />} />} />
         <Route path="login" element={<Login />} />
         <Route path="signup" element={<Signup />} />
         <Route path="forgot-password" element={<ForgotPassword />} />

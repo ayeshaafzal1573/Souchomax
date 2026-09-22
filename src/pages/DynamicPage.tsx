@@ -1,8 +1,8 @@
-import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { SectionStack } from '@/components/builder/SectionRenderer'
 import { usePage } from '@/hooks/usePage'
+import { usePageMeta } from '@/hooks/usePageMeta'
 
 /** Renders an editable page's sections, falling back to legacy content for
  * un-migrated schemas. Used by Home, About, Contact, and any fixed path. */
@@ -24,9 +24,10 @@ export default function DynamicPage({ slug: slugProp }: { slug?: string }) {
   const slug = slugProp ?? params.slug ?? ''
   const { page, loading, missing } = usePage(slug)
 
-  useEffect(() => {
-    if (page) document.title = `${page.title} | Sochmax Kreative`
-  }, [page])
+  usePageMeta(
+    page ? `${page.title} | Sochmax Kreative` : 'Sochmax Kreative',
+    page?.meta_description ?? 'Custom apparel, printing, promotional products, signage and branding.'
+  )
 
   if (loading) return <div className="py-24 text-center text-ink-700">Loading…</div>
 

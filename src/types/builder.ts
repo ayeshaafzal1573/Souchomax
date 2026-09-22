@@ -14,6 +14,7 @@ export type SectionType =
   | 'contact_info'
   | 'cta'
   | 'rich_text'
+  | 'faq'
   | 'spacer'
 
 export type SectionBg = 'white' | 'dark' | 'cream'
@@ -82,6 +83,7 @@ export interface BuilderSection {
   buttonLabel?: string
   buttonTo?: string
   height?: number
+  faqs?: { q: string; a: string }[]
 }
 
 export interface Page {

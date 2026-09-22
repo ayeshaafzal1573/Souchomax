@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Eyebrow } from '@/components/Eyebrow'
 import { ProductCard } from '@/components/ProductCard'
 import { QuoteForm } from '@/components/QuoteForm'
+import { FaqAccordion } from '@/components/FaqAccordion'
 import { supabase } from '@/lib/supabaseClient'
 import { useProducts } from '@/hooks/useProducts'
 import { useSiteSettings } from '@/lib/siteSettings'
@@ -413,8 +414,8 @@ function TextImageSection({ section }: { section: BuilderSection }) {
         <p className={`text-xs font-semibold uppercase tracking-[0.2em] ${section.dark ? 'text-brand-200' : 'text-brand-600'}`}>{section.eyebrow}</p>
       )}
       <h2 className={`mt-3 font-display text-3xl font-bold sm:text-4xl ${section.dark ? 'text-white' : 'text-ink-900'}`}>{section.title}</h2>
-      {section.body && <p className={`mt-5 ${section.dark ? 'text-white/70' : 'text-ink-700/80'}`}>{section.body}</p>}
-      {section.body2 && <p className={`mt-4 ${section.dark ? 'text-white/70' : 'text-ink-700/80'}`}>{section.body2}</p>}
+      {section.body && <p className={`mt-5 whitespace-pre-line ${section.dark ? 'text-white/70' : 'text-ink-700/80'}`}>{section.body}</p>}
+      {section.body2 && <p className={`mt-4 whitespace-pre-line ${section.dark ? 'text-white/70' : 'text-ink-700/80'}`}>{section.body2}</p>}
       <ButtonGroup section={section} align="left" />
     </div>
   )
@@ -485,8 +486,8 @@ function QuoteFormSection({ section }: { section: BuilderSection }) {
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">{section.eyebrow}</p>
       )}
       <h2 className="mt-3 font-display text-3xl font-bold text-ink-900 sm:text-4xl">{section.title}</h2>
-      {section.body && <p className="mt-5 text-ink-700/80">{section.body}</p>}
-      {section.body2 && <p className="mt-4 text-ink-700/80">{section.body2}</p>}
+      {section.body && <p className="mt-5 whitespace-pre-line text-ink-700/80">{section.body}</p>}
+      {section.body2 && <p className="mt-4 whitespace-pre-line text-ink-700/80">{section.body2}</p>}
       {section.buttonLabel && (
         <ResolveLink
           to={section.buttonTo || '/contact'}
@@ -567,6 +568,19 @@ function CtaSection({ section }: { section: BuilderSection }) {
   )
 }
 
+function FaqSection({ section }: { section: BuilderSection }) {
+  const items = section.faqs ?? []
+  if (!items.length) return null
+  return (
+    <Section section={section}>
+      <HeadingBlock section={section} />
+      <div className="mx-auto mt-10 max-w-3xl">
+        <FaqAccordion items={items} />
+      </div>
+    </Section>
+  )
+}
+
 function RichTextSection({ section }: { section: BuilderSection }) {
   return (
     <section className={`${bgClass(section.bg)} py-16 lg:py-24`}>
@@ -598,6 +612,7 @@ const RENDERERS: Record<BuilderSection['type'], SectionComponent> = {
   contact_info: ContactInfoSection,
   cta: CtaSection,
   rich_text: RichTextSection,
+  faq: FaqSection,
   spacer: SpacerSection,
 }
 

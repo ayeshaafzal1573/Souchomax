@@ -170,6 +170,22 @@ export const SECTION_META: Record<SectionType, SectionTypeMeta> = {
     description: 'Adds vertical breathing room.',
     fields: [number('height', 'Height (px)')],
   },
+  faq: {
+    type: 'faq',
+    label: 'FAQ',
+    description: 'A question & answer accordion — great for FAQs and service pages.',
+    fields: [
+      text('eyebrow', 'Eyebrow'),
+      text('title', 'Title'),
+      textarea('subtitle', 'Subtitle'),
+      select('bg', 'Background', ['white', 'dark', 'cream']),
+      cards(
+        'faqs',
+        'Question & answer',
+        [text('q', 'Question'), textarea('a', 'Answer')] as SectionField[],
+      ),
+    ],
+  },
 }
 
 export const SECTION_TYPES = Object.keys(SECTION_META) as SectionType[]
