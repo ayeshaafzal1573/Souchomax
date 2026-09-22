@@ -1,0 +1,51 @@
+import { useEffect } from 'react'
+import type { ReactNode } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { SectionStack } from '@/components/builder/SectionRenderer'
+import { usePage } from '@/hooks/usePage'
+
+/** Renders an editable page's sections, falling back to legacy content for
+ * un-migrated schemas. Used by Home, About, Contact, and any fixed path. */
+export function DynamicOrLegacy({ slug, legacy }: { slug: string; legacy: ReactNode }) {
+  const { page, loading, missing } = usePage(slug)
+  if (loading) return <div className="py-24 text-center text-ink-700">Loading…</div>
+  if (missing || !page) return <>{legacy}</>
+  return (
+    <div className="bg-white">
+      <SectionStack sections={page.sections} />
+    </div>
+  )
+}
+
+export default function DynamicPage({ slug: slugProp }: { slug?: string }) {
+  // When rendered at the :slug catch-all the prop isn't passed; when used for
+  // a fixed path (like the homepage) it is.
+  const params = useParams()
+  const slug = slugProp ?? params.slug ?? ''
+  const { page, loading, missing } = usePage(slug)
+
+  useEffect(() => {
+    if (page) document.title = `${page.title} | Sochmax Kreative`
+  }, [page])
+
+  if (loading) return <div className="py-24 text-center text-ink-700">Loading…</div>
+
+  if (missing || !page) {
+    return (
+      <div className="bg-white py-24 text-center">
+        <p className="font-display text-6xl font-bold text-brand-600">404</p>
+        <h1 className="mt-4 font-display text-2xl font-semibold text-ink-900">Page not found</h1>
+        <p className="mt-2 text-ink-700">The page you're looking for doesn't exist or was unpublished.</p>
+        <Link to="/" className="mt-6 inline-flex rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold uppercase tracking-wide text-white hover:bg-brand-700">
+          Back Home
+        </Link>
+      </div>
+    )
+  }
+
+  return (
+    <div className="bg-white">
+      <SectionStack sections={page.sections} />
+    </div>
+  )
+}

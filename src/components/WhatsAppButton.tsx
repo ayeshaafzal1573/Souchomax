@@ -1,13 +1,15 @@
-import { WHATSAPP_NUMBER } from '@/lib/config'
+import { useSiteSettings } from '@/lib/siteSettings'
 
 export function WhatsAppButton() {
+  const { settings } = useSiteSettings()
+  const number = settings.contact_whatsapp
   // Hidden until a real WhatsApp Business number is configured — a fake/dead
-  // link never ships live. See src/lib/config.ts.
-  if (!WHATSAPP_NUMBER) return null
+  // link never ships live. Set it under Admin → Site Settings → Contact.
+  if (!number) return null
 
   return (
     <a
-      href={`https://wa.me/${WHATSAPP_NUMBER}`}
+      href={`https://wa.me/${number.trim()}`}
       target="_blank"
       rel="noreferrer"
       aria-label="Chat with us on WhatsApp"

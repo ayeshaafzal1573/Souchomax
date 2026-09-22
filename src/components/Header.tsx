@@ -2,20 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useCartStore } from '@/store/cartStore'
 import { useAuth } from '@/hooks/useAuth'
-
-const NAV_LINKS = [
-  { to: '/', label: 'Home', end: true },
-  { to: '/shop', label: 'Shop' },
-  { to: '/shop/business-printing', label: 'Printing' },
-  { to: '/shop/signs-banners', label: 'Signs & Banners' },
-  { to: '/branding-design', label: 'Branding & Design' },
-  { to: '/web-marketing', label: 'Web & Marketing' },
-  { to: '/portfolio', label: 'Portfolio' },
-  { to: '/about', label: 'About' },
-  { to: '/contact', label: 'Contact' },
-]
+import { useSiteSettings } from '@/lib/siteSettings'
 
 export function Header() {
+  const { settings } = useSiteSettings()
+  const navLinks = settings.nav_links ?? []
   const totalItems = useCartStore((s) => s.totalItems())
   const { user } = useAuth()
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -49,18 +40,20 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 bg-white">
       {/* Announcement bar */}
-      <div className="bg-ink-900 py-2 text-center text-[11px] font-medium uppercase tracking-[0.2em] text-white">
-        Custom Printing • Apparel • Signs • Promotional Products • Web & Marketing
-      </div>
+      {settings.announcement_text && (
+        <div className="bg-ink-900 py-2 text-center text-[11px] font-medium uppercase tracking-[0.2em] text-white">
+          {settings.announcement_text}
+        </div>
+      )}
 
       <div className="border-b border-ink-900/10">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-8">
           <Link to="/" className="flex shrink-0 items-center">
-            <img src="/logo.png" alt="Sochmax Kreative" className="h-16 w-auto object-contain" />
+            <img src={settings.logo_url} alt={settings.site_name} className="h-16 w-auto object-contain" />
           </Link>
 
           <nav className="hidden items-center gap-5 xl:flex">
-            {NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
@@ -78,10 +71,10 @@ export function Header() {
 
           <div className="flex items-center gap-4">
             <Link
-              to="/contact"
+              to={settings.quote_button_to}
               className="hidden whitespace-nowrap rounded-full bg-brand-600 px-5 py-2.5 text-xs font-semibold uppercase tracking-wide text-white transition-colors hover:bg-brand-700 md:inline-block"
             >
-              Request A Quote
+              {settings.quote_button_label}
             </Link>
             <div className="relative">
               <button
@@ -162,7 +155,7 @@ export function Header() {
 
         {mobileOpen && (
           <nav className="flex flex-col gap-1 border-t border-ink-900/10 px-4 py-3 xl:hidden">
-            {NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
@@ -178,11 +171,11 @@ export function Header() {
               </NavLink>
             ))}
             <Link
-              to="/contact"
+              to={settings.quote_button_to}
               onClick={() => setMobileOpen(false)}
               className="mt-2 rounded-full bg-brand-600 px-4 py-2.5 text-center text-sm font-semibold uppercase tracking-wide text-white"
             >
-              Request A Quote
+              {settings.quote_button_label}
             </Link>
           </nav>
         )}

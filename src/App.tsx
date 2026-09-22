@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import { SiteLayout } from '@/components/SiteLayout'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
+import { SiteSettingsProvider } from '@/lib/siteSettings'
 
 import Home from '@/pages/Home'
 import Shop from '@/pages/Shop'
@@ -28,6 +29,7 @@ import Terms from '@/pages/Terms'
 import Privacy from '@/pages/Privacy'
 import ShippingReturns from '@/pages/ShippingReturns'
 import NotFound from '@/pages/NotFound'
+import DynamicPage from '@/pages/DynamicPage'
 import Login from '@/pages/Login'
 import Signup from '@/pages/Signup'
 import ForgotPassword from '@/pages/ForgotPassword'
@@ -45,6 +47,9 @@ const AdminQuoteRequests = lazy(() => import('@/pages/admin/QuoteRequests'))
 const AdminCustomers = lazy(() => import('@/pages/admin/Customers'))
 const AdminBundles = lazy(() => import('@/pages/admin/Bundles'))
 const AdminTestimonials = lazy(() => import('@/pages/admin/Testimonials'))
+const AdminSiteSettings = lazy(() => import('@/pages/admin/Site'))
+const AdminPages = lazy(() => import('@/pages/admin/Pages'))
+const AdminPageBuilder = lazy(() => import('@/pages/admin/PageBuilder'))
 
 function PageFallback() {
   return <div className="mx-auto max-w-7xl px-4 py-24 text-center text-ink-700">Loading…</div>
@@ -52,6 +57,7 @@ function PageFallback() {
 
 export default function App() {
   return (
+    <SiteSettingsProvider>
     <Suspense fallback={<PageFallback />}>
     <Routes>
       <Route element={<SiteLayout />}>
@@ -93,6 +99,9 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+
+        {/* Content pages built in the admin panel (see /admin/pages) */}
+        <Route path=":slug" element={<DynamicPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
 
@@ -144,15 +153,40 @@ export default function App() {
           </ProtectedRoute>
         }
       />
-      <Route
-        path="admin/testimonials"
-        element={
-          <ProtectedRoute requireAdmin>
-            <AdminTestimonials />
-          </ProtectedRoute>
-        }
-      />
-    </Routes>
+        <Route
+          path="admin/testimonials"
+          element={
+            <ProtectedRoute requireAdmin>
+              <AdminTestimonials />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="admin/site"
+          element={
+            <ProtectedRoute requireAdmin>
+              <AdminSiteSettings />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="admin/pages"
+          element={
+            <ProtectedRoute requireAdmin>
+              <AdminPages />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="admin/pages/:id"
+          element={
+            <ProtectedRoute requireAdmin>
+              <AdminPageBuilder />
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
     </Suspense>
+    </SiteSettingsProvider>
   )
 }
