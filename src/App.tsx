@@ -72,12 +72,12 @@ export default function App() {
         <Route path="checkout" element={<Checkout />} />
         <Route path="checkout/success" element={<CheckoutSuccess />} />
         <Route path="checkout/cancel" element={<CheckoutCancel />} />
-        <Route path="contact" element={<Contact />} />
+        <Route path="contact" element={<DynamicOrLegacy slug="contact" legacy={<Contact />} />} />
         <Route path="branding-design" element={<DynamicOrLegacy slug="branding-design" legacy={<BrandingDesign />} />} />
         <Route path="web-marketing" element={<DynamicOrLegacy slug="web-marketing" legacy={<WebMarketing />} />} />
         <Route path="portfolio" element={<DynamicOrLegacy slug="portfolio" legacy={<Portfolio />} />} />
         <Route path="bulk-orders" element={<DynamicOrLegacy slug="bulk-orders" legacy={<BulkOrders />} />} />
-        <Route path="about" element={<About />} />
+        <Route path="about" element={<DynamicOrLegacy slug="about" legacy={<About />} />} />
         <Route path="faqs" element={<DynamicOrLegacy slug="faqs" legacy={<Faqs />} />} />
         <Route path="artwork-guidelines" element={<DynamicOrLegacy slug="artwork-guidelines" legacy={<ArtworkGuidelines />} />} />
         <Route path="custom-t-shirt-printing-toronto" element={<DynamicOrLegacy slug="custom-t-shirt-printing-toronto" legacy={<CustomTShirtPrintingToronto />} />} />
