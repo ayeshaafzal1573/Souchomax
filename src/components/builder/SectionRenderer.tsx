@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Eyebrow } from '@/components/Eyebrow'
 import { ProductCard } from '@/components/ProductCard'
 import { QuoteForm } from '@/components/QuoteForm'
 import { FaqAccordion } from '@/components/FaqAccordion'
-import { supabase } from '@/lib/supabaseClient'
 import { useProducts } from '@/hooks/useProducts'
+import { useCategories } from '@/hooks/useCategories'
+import { useTestimonials } from '@/hooks/useTestimonials'
 import { useSiteSettings } from '@/lib/siteSettings'
-import type { Category, Product, Testimonial } from '@/types/database'
+import type { Category, Product } from '@/types/database'
 import type { BuilderSection, IconName } from '@/types/builder'
 
 // ---------------------------------------------------------------------------
@@ -244,13 +244,8 @@ function HeroSection({ section }: { section: BuilderSection }) {
 }
 
 function CategoriesSection({ section }: { section: BuilderSection }) {
-  const [categories, setCategories] = useState<Category[]>([])
-  useEffect(() => {
-    supabase
-      .from('categories')
-      .select('*')
-      .then(({ data }) => setCategories(data ?? []))
-  }, [])
+  // useCategories already keeps itself fresh when categories change in admin.
+  const { categories } = useCategories()
 
   const slugs = section.categorySlugs ?? []
   let list = slugs.length > 0 ? slugs.map((slug) => categories.find((c) => c.slug === slug)).filter(Boolean) as Category[] : categories
@@ -348,13 +343,8 @@ function RecentWorkSection({ section }: { section: BuilderSection }) {
 }
 
 function TestimonialsSection({ section }: { section: BuilderSection }) {
-  const [items, setItems] = useState<Testimonial[]>([])
-  useEffect(() => {
-    supabase
-      .from('testimonials')
-      .select('*')
-      .then(({ data }) => setItems(data ?? []))
-  }, [])
+  // Same data as the <Testimonials /> component, so it also live-refreshes.
+  const { testimonials: items } = useTestimonials()
   const shown = items.slice(0, section.limit ?? 3)
   if (!shown.length) return null
   return (

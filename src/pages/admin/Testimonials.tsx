@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { AdminLayout } from '@/components/AdminLayout'
 import { supabase } from '@/lib/supabaseClient'
 import type { Testimonial } from '@/types/database'
+import { notifyDataChanged } from '@/lib/liveData'
 
 const emptyForm = { id: '', name: '', quote: '', rating: '5' }
 
@@ -49,13 +50,16 @@ export default function AdminTestimonials() {
       : await supabase.from('testimonials').insert(payload)
     setSaving(false)
     if (error) return setError(error.message)
+    notifyDataChanged('testimonials')
     resetForm()
     refresh()
   }
 
   async function handleDelete(id: string) {
     if (!confirm('Delete this review? This cannot be undone.')) return
-    await supabase.from('testimonials').delete().eq('id', id)
+    const { error } = await supabase.from('testimonials').delete().eq('id', id)
+    if (error) return setError(error.message)
+    notifyDataChanged('testimonials')
     refresh()
   }
 

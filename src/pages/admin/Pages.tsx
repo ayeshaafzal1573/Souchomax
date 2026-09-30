@@ -7,6 +7,7 @@ import { IconButton } from '@/components/admin/ui'
 import { supabase } from '@/lib/supabaseClient'
 import { newSectionId } from '@/types/builder'
 import type { Page } from '@/types/builder'
+import { notifyDataChanged } from '@/lib/liveData'
 
 function slugify(input: string): string {
   return input
@@ -77,19 +78,31 @@ export default function AdminPages() {
       )
       return
     }
+    notifyDataChanged('pages')
     navigate(`/admin/pages/${data.id}`)
   }
 
   async function togglePublished(page: Page) {
     setPages((prev) => prev.map((p) => (p.id === page.id ? { ...p, published: !p.published } : p)))
-    await supabase.from('pages').update({ published: !page.published }).eq('id', page.id)
+    const { error } = await supabase.from('pages').update({ published: !page.published }).eq('id', page.id)
+    if (error) {
+      setError(`Could not update the page: ${error.message}`)
+      refresh()
+      return
+    }
+    notifyDataChanged('pages')
     refresh()
   }
 
   async function confirmDelete() {
     if (!deleting) return
-    await supabase.from('pages').delete().eq('id', deleting.id)
+    const { error } = await supabase.from('pages').delete().eq('id', deleting.id)
+    if (error) {
+      setError(`Could not delete the page: ${error.message}`)
+      return
+    }
     setDeleting(null)
+    notifyDataChanged('pages')
     refresh()
   }
 
@@ -102,6 +115,7 @@ export default function AdminPages() {
       sections: page.sections,
     })
     if (error) return setError(error.message)
+    notifyDataChanged('pages')
     refresh()
   }
 

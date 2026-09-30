@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabaseClient'
+import { useLiveRefresh } from '@/lib/liveData'
 import type { Category } from '@/types/database'
 
 export function useCategories() {
@@ -7,23 +8,27 @@ export function useCategories() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    let cancelled = false
+  const fetchCategories = useCallback(async (signal?: { cancelled: boolean }) => {
     setLoading(true)
-    supabase
-      .from('categories')
-      .select('*')
-      .order('name')
-      .then(({ data, error }) => {
-        if (cancelled) return
-        if (error) setError(error.message)
-        else setCategories(data ?? [])
-        setLoading(false)
-      })
-    return () => {
-      cancelled = true
+    const { data, error } = await supabase.from('categories').select('*').order('name')
+    if (signal?.cancelled) return
+    if (error) setError(error.message)
+    else {
+      setCategories(data ?? [])
+      setError(null)
     }
+    setLoading(false)
   }, [])
+
+  useEffect(() => {
+    const state = { cancelled: false }
+    void fetchCategories(state)
+    return () => {
+      state.cancelled = true
+    }
+  }, [fetchCategories])
+
+  useLiveRefresh(() => void fetchCategories(), ['categories', 'products'])
 
   return { categories, loading, error }
 }

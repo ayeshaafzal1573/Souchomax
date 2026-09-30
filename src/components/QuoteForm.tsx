@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '@/lib/supabaseClient'
+import { notifyDataChanged } from '@/lib/liveData'
 
 const PRODUCT_TYPES = ['Apparel', 'Print', 'Signs & Banners', 'Promo Products', 'Other']
 
@@ -44,6 +45,8 @@ export function QuoteForm() {
       })
       if (insertError) throw insertError
 
+      // Let an open admin dashboard pick this up without a manual refresh.
+      notifyDataChanged('quote_requests')
       setDone(true)
       e.currentTarget.reset()
       setFile(null)

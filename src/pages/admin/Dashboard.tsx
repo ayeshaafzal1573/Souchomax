@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AdminLayout } from '@/components/AdminLayout'
 import { Card, PageHeader, Badge } from '@/components/admin/ui'
 import { Icon } from '@/components/admin/icons'
 import { supabase } from '@/lib/supabaseClient'
+import { useLiveRefresh } from '@/lib/liveData'
 import type { Page } from '@/types/builder'
 
 interface Counts {
@@ -24,21 +25,26 @@ export default function Dashboard() {
   const [counts, setCounts] = useState<Counts>({ products: 0, orders: 0, newQuotes: 0, pages: 0 })
   const [recentPages, setRecentPages] = useState<Page[]>([])
 
-  useEffect(() => {
-    async function load() {
-      const [{ count: products }, { count: orders }, { count: newQuotes }, { count: pages }, { data: recent }] =
-        await Promise.all([
-          supabase.from('products').select('*', { count: 'exact', head: true }),
-          supabase.from('orders').select('*', { count: 'exact', head: true }),
-          supabase.from('quote_requests').select('*', { count: 'exact', head: true }).eq('status', 'new'),
-          supabase.from('pages').select('*', { count: 'exact', head: true }),
-          supabase.from('pages').select('*').order('updated_at', { ascending: false }).limit(5),
-        ])
-      setCounts({ products: products ?? 0, orders: orders ?? 0, newQuotes: newQuotes ?? 0, pages: pages ?? 0 })
-      setRecentPages(recent ?? [])
-    }
-    load()
+  const load = useCallback(async () => {
+    const [{ count: products }, { count: orders }, { count: newQuotes }, { count: pages }, { data: recent }] =
+      await Promise.all([
+        supabase.from('products').select('*', { count: 'exact', head: true }),
+        supabase.from('orders').select('*', { count: 'exact', head: true }),
+        supabase.from('quote_requests').select('*', { count: 'exact', head: true }).eq('status', 'new'),
+        supabase.from('pages').select('*', { count: 'exact', head: true }),
+        supabase.from('pages').select('*').order('updated_at', { ascending: false }).limit(5),
+      ])
+    setCounts({ products: products ?? 0, orders: orders ?? 0, newQuotes: newQuotes ?? 0, pages: pages ?? 0 })
+    setRecentPages(recent ?? [])
   }, [])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  // Keep the counters honest when something is added in another tab or a quote
+  // arrives from the public form.
+  useLiveRefresh(() => void load(), ['products', 'orders', 'quote_requests', 'pages'])
 
   const today = new Date().toLocaleDateString(undefined, {
     weekday: 'long',

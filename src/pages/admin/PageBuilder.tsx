@@ -11,6 +11,7 @@ import { SECTION_META } from '@/components/builder/sectionMeta'
 import { supabase } from '@/lib/supabaseClient'
 import { newSectionId } from '@/types/builder'
 import type { BuilderSection, SectionType } from '@/types/builder'
+import { notifyDataChanged } from '@/lib/liveData'
 
 const inputClass =
   'w-full rounded-lg border border-ink-900/15 bg-white px-3 py-2 text-sm text-ink-900 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15'
@@ -164,6 +165,7 @@ export default function AdminPageBuilder() {
     setSlugError(normalised ? `Saved as “${cleanSlug}”.` : null)
     setDirty(false)
     setSavedAt(new Date())
+    notifyDataChanged('pages')
   }
 
   // Guard against losing unsaved work on tab close / reload.

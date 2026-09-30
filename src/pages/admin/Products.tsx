@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { AdminLayout } from '@/components/AdminLayout'
 import { supabase } from '@/lib/supabaseClient'
 import type { Category, PrintLocation, Product, ProductImage } from '@/types/database'
+import { notifyDataChanged } from '@/lib/liveData'
 
 const emptyForm = {
   id: '',
@@ -120,10 +121,13 @@ export default function AdminProducts() {
     }
     setImages((prev) => [...prev, ...uploaded])
     setUploadingImages(false)
+    if (uploaded.length) notifyDataChanged('products', 'product_images')
   }
 
   async function deleteImage(id: string) {
-    await supabase.from('product_images').delete().eq('id', id)
+    const { error } = await supabase.from('product_images').delete().eq('id', id)
+    if (error) return setImageError(error.message)
+    notifyDataChanged('products', 'product_images')
     setImages((prev) => prev.filter((img) => img.id !== id))
   }
 
@@ -165,12 +169,15 @@ export default function AdminProducts() {
       setLocationError(error.message)
       return
     }
+    notifyDataChanged('products', 'print_locations')
     setPrintLocations((prev) => [...prev, data])
     setNewLocation(emptyNewLocation)
   }
 
   async function deletePrintLocation(id: string) {
-    await supabase.from('print_locations').delete().eq('id', id)
+    const { error } = await supabase.from('print_locations').delete().eq('id', id)
+    if (error) return setLocationError(error.message)
+    notifyDataChanged('products', 'print_locations')
     setPrintLocations((prev) => prev.filter((l) => l.id !== id))
   }
 
@@ -197,6 +204,7 @@ export default function AdminProducts() {
         setError(error.message)
         return
       }
+      notifyDataChanged('products')
       refresh()
       return
     }
@@ -206,13 +214,16 @@ export default function AdminProducts() {
       setError(error.message)
       return
     }
+    notifyDataChanged('products')
     refresh()
     if (data) startEdit(data)
   }
 
   async function handleDelete(id: string) {
     if (!confirm('Delete this product? This cannot be undone.')) return
-    await supabase.from('products').delete().eq('id', id)
+    const { error } = await supabase.from('products').delete().eq('id', id)
+    if (error) return setError(error.message)
+    notifyDataChanged('products')
     refresh()
   }
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { AdminLayout } from '@/components/AdminLayout'
 import { OrderItemCustomizationView } from '@/components/admin/OrderItemCustomization'
 import { supabase } from '@/lib/supabaseClient'
+import { notifyDataChanged } from '@/lib/liveData'
 import type { Order, OrderStatus } from '@/types/database'
 
 const STATUSES: OrderStatus[] = ['pending', 'paid', 'fulfilled', 'cancelled']
@@ -40,7 +41,12 @@ export default function AdminOrders() {
   }, [])
 
   async function updateStatus(id: string, status: OrderStatus) {
-    await supabase.from('orders').update({ status }).eq('id', id)
+    const { error } = await supabase.from('orders').update({ status }).eq('id', id)
+    if (error) {
+      console.error('Could not update order status:', error.message)
+      return
+    }
+    notifyDataChanged('orders')
     refresh()
   }
 
@@ -51,6 +57,7 @@ export default function AdminOrders() {
       .from('orders')
       .update({ tracking_number: draft.number || null, tracking_url: draft.url || null })
       .eq('id', id)
+    notifyDataChanged('orders')
     refresh()
   }
 

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase, supabaseConfigured } from '@/lib/supabaseClient'
+import { useLiveRefresh } from '@/lib/liveData'
 import type { Page } from '@/types/builder'
 
 export function usePage(slug: string | undefined) {
@@ -55,20 +56,8 @@ export function usePage(slug: string | undefined) {
     }
   }, [fetchPage])
 
-  // Re-check when the tab regains focus. A page saved in the admin panel (often a
-  // different tab) otherwise keeps showing the previously fetched copy.
-  useEffect(() => {
-    if (!slug || !supabaseConfigured) return
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') void fetchPage()
-    }
-    window.addEventListener('focus', onVisible)
-    document.addEventListener('visibilitychange', onVisible)
-    return () => {
-      window.removeEventListener('focus', onVisible)
-      document.removeEventListener('visibilitychange', onVisible)
-    }
-  }, [slug, fetchPage])
+  // Pick up saves made in the admin panel (another tab or another device).
+  useLiveRefresh(() => void fetchPage(), ['pages'])
 
   return { page, loading, missing, error }
 }

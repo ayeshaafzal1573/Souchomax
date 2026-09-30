@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useOrders } from '@/hooks/useOrders'
 import { useCartStore } from '@/store/cartStore'
 import { supabase } from '@/lib/supabaseClient'
+import { notifyDataChanged } from '@/lib/liveData'
 import type { Order, SavedDesign } from '@/types/database'
 
 export default function Account() {
@@ -39,8 +40,16 @@ export default function Account() {
     e.preventDefault()
     if (!user) return
     setSavingName(true)
-    await supabase.from('profiles').update({ full_name: nameDraft.trim() || null }).eq('id', user.id)
+    const { error } = await supabase
+      .from('profiles')
+      .update({ full_name: nameDraft.trim() || null })
+      .eq('id', user.id)
     setSavingName(false)
+    if (error) {
+      console.error('Could not save your name:', error.message)
+      return
+    }
+    notifyDataChanged('profiles')
     setNameSaved(true)
     setTimeout(() => setNameSaved(false), 2000)
   }

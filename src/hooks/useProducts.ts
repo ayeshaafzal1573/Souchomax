@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabaseClient'
+import { useLiveRefresh } from '@/lib/liveData'
 import type { Product, ProductVariant } from '@/types/database'
 
 export type SortOption = 'default' | 'price-asc' | 'price-desc' | 'latest'
@@ -20,11 +21,10 @@ export function useProducts(filters: ProductFilters = {}) {
 
   const { categorySlug, material, size, color, sort = 'default', featuredOnly } = filters
 
-  useEffect(() => {
-    let cancelled = false
-    setLoading(true)
+  const fetchProducts = useCallback(
+    async (signal?: { cancelled: boolean }) => {
+      setLoading(true)
 
-    async function run() {
       let query = supabase.from('products').select('*, category:categories(*), variants:product_variants(*)')
 
       if (categorySlug) {
@@ -48,7 +48,7 @@ export function useProducts(filters: ProductFilters = {}) {
       }
 
       const { data, error } = await query
-      if (cancelled) return
+      if (signal?.cancelled) return
       if (error) {
         setError(error.message)
         setLoading(false)
@@ -70,14 +70,27 @@ export function useProducts(filters: ProductFilters = {}) {
       }
 
       setProducts(results)
+      setError(null)
       setLoading(false)
-    }
+    },
+    [categorySlug, material, size, color, sort, featuredOnly],
+  )
 
-    run()
+  useEffect(() => {
+    const state = { cancelled: false }
+    void fetchProducts(state)
     return () => {
-      cancelled = true
+      state.cancelled = true
     }
-  }, [categorySlug, material, size, color, sort, featuredOnly])
+  }, [fetchProducts])
+
+  // A product edited in the admin panel must show up here without a reload.
+  useLiveRefresh(() => void fetchProducts(), [
+    'products',
+    'categories',
+    'product_variants',
+    'product_price_tiers',
+  ])
 
   return { products, loading, error }
 }
@@ -87,28 +100,45 @@ export function useProduct(slug: string | undefined) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  const fetchProduct = useCallback(
+    async (signal?: { cancelled: boolean }) => {
+      if (!slug) return
+      setLoading(true)
+      const { data, error } = await supabase
+        .from('products')
+        .select(
+          '*, category:categories(*), variants:product_variants(*), price_tiers:product_price_tiers(*), print_locations:print_locations(*), images:product_images(*), bundle_items:bundle_items!bundle_items_bundle_product_id_fkey(*, product:products!bundle_items_product_id_fkey(*))',
+        )
+        .eq('slug', slug)
+        .order('sort_order', { referencedTable: 'product_images' })
+        .single()
+      if (signal?.cancelled) return
+      if (error) setError(error.message)
+      else {
+        setProduct(data)
+        setError(null)
+      }
+      setLoading(false)
+    },
+    [slug],
+  )
+
   useEffect(() => {
-    if (!slug) return
-    let cancelled = false
-    setLoading(true)
-    supabase
-      .from('products')
-      .select(
-        '*, category:categories(*), variants:product_variants(*), price_tiers:product_price_tiers(*), print_locations:print_locations(*), images:product_images(*), bundle_items:bundle_items!bundle_items_bundle_product_id_fkey(*, product:products!bundle_items_product_id_fkey(*))',
-      )
-      .eq('slug', slug)
-      .order('sort_order', { referencedTable: 'product_images' })
-      .single()
-      .then(({ data, error }) => {
-        if (cancelled) return
-        if (error) setError(error.message)
-        else setProduct(data)
-        setLoading(false)
-      })
+    const state = { cancelled: false }
+    void fetchProduct(state)
     return () => {
-      cancelled = true
+      state.cancelled = true
     }
-  }, [slug])
+  }, [fetchProduct])
+
+  useLiveRefresh(() => void fetchProduct(), [
+    'products',
+    'product_variants',
+    'product_price_tiers',
+    'product_images',
+    'print_locations',
+    'bundle_items',
+  ])
 
   return { product, loading, error }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AdminLayout } from '@/components/AdminLayout'
 import { supabase } from '@/lib/supabaseClient'
+import { notifyDataChanged } from '@/lib/liveData'
 import type { Profile } from '@/types/database'
 
 export default function AdminCustomers() {
@@ -24,7 +25,12 @@ export default function AdminCustomers() {
   }
 
   async function toggleCorporate(p: Profile) {
-    await supabase.from('profiles').update({ is_corporate: !p.is_corporate }).eq('id', p.id)
+    const { error } = await supabase.from('profiles').update({ is_corporate: !p.is_corporate }).eq('id', p.id)
+    if (error) {
+      console.error('Could not update customer:', error.message)
+      return
+    }
+    notifyDataChanged('profiles')
     refresh()
   }
 

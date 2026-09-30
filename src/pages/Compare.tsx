@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '@/lib/supabaseClient'
+import { useLiveRefresh } from '@/lib/liveData'
 import { useCompareStore } from '@/store/compareStore'
 import { useCartStore } from '@/store/cartStore'
 import { Eyebrow } from '@/components/Eyebrow'
@@ -56,24 +57,38 @@ export default function Compare() {
   const [loading, setLoading] = useState(true)
   const [addedId, setAddedId] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (!productIds.length) {
-      setProducts([])
-      setLoading(false)
-      return
-    }
-    setLoading(true)
-    supabase
-      .from('products')
-      .select('*, category:categories(*), variants:product_variants(*)')
-      .in('id', productIds)
-      .then(({ data }) => {
-        // Preserve the order the user picked them in, not the DB's order.
-        const byId = new Map((data ?? []).map((p) => [p.id, p]))
-        setProducts(productIds.map((id) => byId.get(id)).filter((p): p is Product => !!p))
+  const fetchCompare = useCallback(
+    async (ids: string[], signal?: { cancelled: boolean }) => {
+      if (!ids.length) {
+        setProducts([])
         setLoading(false)
-      })
-  }, [productIds])
+        return
+      }
+      setLoading(true)
+      const { data } = await supabase
+        .from('products')
+        .select('*, category:categories(*), variants:product_variants(*)')
+        .in('id', ids)
+      if (signal?.cancelled) return
+      // Preserve the order the user picked them in, not the DB's order.
+      const byId = new Map((data ?? []).map((p) => [p.id, p]))
+      setProducts(ids.map((id) => byId.get(id)).filter((p): p is Product => !!p))
+      setLoading(false)
+    },
+    [],
+  )
+
+  useEffect(() => {
+    const state = { cancelled: false }
+    void fetchCompare(productIds, state)
+    return () => {
+      state.cancelled = true
+    }
+  }, [productIds, fetchCompare])
+
+  // A price or spec change in the admin panel must be visible in the
+  // comparison table straight away.
+  useLiveRefresh(() => void fetchCompare(productIds), ['products', 'product_variants'])
 
   function handleAdd(p: Product) {
     if ((p.variants?.length ?? 0) > 0) return

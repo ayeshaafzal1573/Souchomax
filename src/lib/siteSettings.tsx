@@ -1,6 +1,7 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { supabase, supabaseConfigured } from './supabaseClient'
+import { useLiveRefresh } from './liveData'
 import type { FooterColumn, NavLinkItem, SiteSettings } from '@/types/builder'
 import { WHATSAPP_NUMBER, CONTACT_EMAIL, FACEBOOK_URL, INSTAGRAM_URL } from './config'
 import { SUBCATEGORIES } from './subCategories'
@@ -115,26 +116,28 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<SiteSettings>(FALLBACK_SETTINGS)
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
+  const fetchSettings = useCallback(async (signal?: { cancelled: boolean }) => {
     if (!supabaseConfigured) {
       setLoading(false)
       return
     }
-    let cancelled = false
-    supabase
-      .from('site_settings')
-      .select('*')
-      .limit(1)
-      .maybeSingle()
-      .then(({ data, error }) => {
-        if (cancelled) return
-        if (!error && data) setSettings({ ...FALLBACK_SETTINGS, ...(data as Partial<SiteSettings>) })
-        setLoading(false)
-      })
-    return () => {
-      cancelled = true
-    }
+    const { data, error } = await supabase.from('site_settings').select('*').limit(1).maybeSingle()
+    if (signal?.cancelled) return
+    if (!error && data) setSettings({ ...FALLBACK_SETTINGS, ...(data as Partial<SiteSettings>) })
+    setLoading(false)
   }, [])
+
+  useEffect(() => {
+    const state = { cancelled: false }
+    void fetchSettings(state)
+    return () => {
+      state.cancelled = true
+    }
+  }, [fetchSettings])
+
+  // Brand colours, contact details and nav links edited in the admin panel must
+  // repaint immediately, without forcing the visitor to reload.
+  useLiveRefresh(() => void fetchSettings(), ['site_settings'])
 
   // Apply admin-chosen brand colours to the Tailwind v4 theme variables.
   useEffect(() => {

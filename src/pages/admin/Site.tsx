@@ -7,6 +7,7 @@ import { uploadToStorage } from '@/lib/storage'
 import { supabase, supabaseConfigured } from '@/lib/supabaseClient'
 import { useSiteSettings, DEFAULT_PRIMARY, paletteFromPrimary, isValidHex, normalizeHex } from '@/lib/siteSettings'
 import type { FooterColumn, FooterLink, SiteSettings } from '@/types/builder'
+import { notifyDataChanged } from '@/lib/liveData'
 
 // Single fixed row id for the site-wide settings.
 const SETTINGS_ID = '00000000-0000-0000-0000-000000000001'
@@ -160,6 +161,7 @@ export default function AdminSiteSettings() {
 
     setSaving(false)
     if (err) return setError(err.message)
+    notifyDataChanged('site_settings')
     setSaved(true)
     setTimeout(() => setSaved(false), 3000)
   }

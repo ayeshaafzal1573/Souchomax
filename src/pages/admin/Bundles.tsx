@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AdminLayout } from '@/components/AdminLayout'
 import { supabase } from '@/lib/supabaseClient'
+import { notifyDataChanged } from '@/lib/liveData'
 import type { BundleItem, Product } from '@/types/database'
 
 const BUNDLES_CATEGORY_ID = '77777777-7777-7777-7777-777777777777'
@@ -79,12 +80,14 @@ export default function AdminBundles() {
       const { error } = await supabase.from('products').update(payload).eq('id', form.id)
       setSaving(false)
       if (error) return setError(error.message)
+      notifyDataChanged('products')
       refresh()
       return
     }
     const { data, error } = await supabase.from('products').insert(payload).select().single()
     setSaving(false)
     if (error) return setError(error.message)
+    notifyDataChanged('products')
     refresh()
     if (data) startEdit(data)
   }
@@ -102,19 +105,24 @@ export default function AdminBundles() {
       .select('*, product:products!bundle_items_product_id_fkey(*)')
       .single()
     if (error) return setError(error.message)
+    notifyDataChanged('bundle_items')
     setItems((prev) => [...prev, data])
     setNewItemProductId('')
     setNewItemQty('1')
   }
 
   async function removeItem(id: string) {
-    await supabase.from('bundle_items').delete().eq('id', id)
+    const { error } = await supabase.from('bundle_items').delete().eq('id', id)
+    if (error) return setError(error.message)
+    notifyDataChanged('bundle_items')
     setItems((prev) => prev.filter((i) => i.id !== id))
   }
 
   async function handleDelete(id: string) {
     if (!confirm('Delete this bundle? This cannot be undone.')) return
-    await supabase.from('products').delete().eq('id', id)
+    const { error } = await supabase.from('products').delete().eq('id', id)
+    if (error) return setError(error.message)
+    notifyDataChanged('products')
     refresh()
   }
 

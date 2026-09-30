@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useCartStore } from '@/store/cartStore'
 import { supabase } from '@/lib/supabaseClient'
+import { notifyDataChanged } from '@/lib/liveData'
 
 const SHIPPING_OPTIONS = [
   { id: 'flat', label: 'Flat rate', cost: 5 },
@@ -59,6 +60,7 @@ export default function Checkout() {
           message: `Order total: $${total.toFixed(2)} (incl. ${shipping.label} shipping)\n\nItems:\n${itemsList}\n\nShip to: ${customer.address.line1}, ${customer.address.city}, ${customer.address.province} ${customer.address.postalCode}, ${customer.address.country}\n\nNotes: ${String(form.get('notes') ?? '')}`,
         })
         if (insertError) throw insertError
+        notifyDataChanged('quote_requests')
         setManualOrderPlaced(true)
       } catch (err) {
         setError((err as Error).message)
