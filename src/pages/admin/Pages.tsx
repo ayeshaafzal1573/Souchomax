@@ -53,6 +53,16 @@ export default function AdminPages() {
     setError(null)
     setBusy(true)
     const slug = slugify(trimmed)
+
+    // Pre-check the address so the user gets a clear message instead of a raw
+    // UNIQUE-constraint violation from Postgres.
+    const { data: clash } = await supabase.from('pages').select('id,title').eq('slug', slug).maybeSingle()
+    if (clash) {
+      setBusy(false)
+      setError(`/${slug} is already used by “${clash.title}”. Try a different title, e.g. “${slugify(trimmed)}-2026”.`)
+      return
+    }
+
     const { data, error } = await supabase
       .from('pages')
       .insert({ title: trimmed, slug, sections: [], published: false })
@@ -60,7 +70,11 @@ export default function AdminPages() {
       .single()
     setBusy(false)
     if (error) {
-      setError(error.message)
+      setError(
+        error.code === '23505'
+          ? `/${slug} is already taken. Try a different title.`
+          : `Could not create the page: ${error.message}`,
+      )
       return
     }
     navigate(`/admin/pages/${data.id}`)

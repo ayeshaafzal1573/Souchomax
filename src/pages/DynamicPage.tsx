@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { SectionStack } from '@/components/builder/SectionRenderer'
 import { usePage } from '@/hooks/usePage'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import type { Page } from '@/types/builder'
 
 /** Renders an editable page's sections, falling back to legacy content for
  * un-migrated schemas. Used by Home, About, Contact, and any fixed path. */
@@ -17,12 +18,26 @@ export function DynamicOrLegacy({ slug, legacy }: { slug: string; legacy: ReactN
   )
 }
 
-export default function DynamicPage({ slug: slugProp }: { slug?: string }) {
+export default function DynamicPage({
+  slug: slugProp,
+  page: pageProp,
+  missing: missingProp,
+}: {
+  slug?: string
+  page?: Page | null
+  missing?: boolean
+}) {
   // When rendered at the :slug catch-all the prop isn't passed; when used for
   // a fixed path (like the homepage) it is.
   const params = useParams()
   const slug = slugProp ?? params.slug ?? ''
-  const { page, loading, missing } = usePage(slug)
+  // SlugRoute already ran this query and hands the row down, so pass `undefined`
+  // to skip a duplicate round-trip. The hook is still called unconditionally
+  // to respect the rules of hooks.
+  const preloaded = pageProp !== undefined
+  const { page: localPage, loading, missing: localMissing } = usePage(preloaded ? undefined : slug)
+  const page = preloaded ? (pageProp ?? null) : localPage
+  const missing = preloaded ? !page : missingProp ?? localMissing
 
   usePageMeta(
     page ? `${page.title} | Sochmax Kreative` : 'Sochmax Kreative',

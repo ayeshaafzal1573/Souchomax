@@ -30,6 +30,7 @@ export default function AdminPageBuilder() {
   const [dirty, setDirty] = useState(false)
   const [savedAt, setSavedAt] = useState<Date | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [slugError, setSlugError] = useState<string | null>(null)
   const [mode, setMode] = useState<ViewMode>('blocks')
   const [libraryOpen, setLibraryOpen] = useState(false)
 
@@ -116,11 +117,31 @@ export default function AdminPageBuilder() {
   }
 
   async function save() {
-    setSaving(true)
     setError(null)
+    setSlugError(null)
+
+    // Normalise the slug the same way the create form does, so what is typed is
+    // what gets saved. A slug with spaces or uppercase is a broken URL.
+    const rawSlug = slug.trim().toLowerCase()
+    const cleanSlug = rawSlug
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '')
+
+    if (!cleanSlug) {
+      setSlugError('The page address cannot be empty. Use letters, numbers and dashes, e.g. “summer-sale”.')
+      return
+    }
+    const normalised = cleanSlug !== slug.trim()
+    if (normalised) {
+      setSlug(`/${cleanSlug}`.slice(1))
+    }
+
+    setSaving(true)
     const payload: Record<string, unknown> = {
       title: title.trim() || 'Untitled page',
-      slug: slug.trim() || 'untitled',
+      slug: cleanSlug,
       meta_description: meta,
       published,
       sections,
@@ -128,10 +149,33 @@ export default function AdminPageBuilder() {
     }
     const { error: err } = await supabase.from('pages').update(payload).eq('id', id)
     setSaving(false)
-    if (err) return setError(err.message)
+    if (err) {
+      // Postgres reports 23505 for a unique violation — `slug` is UNIQUE, so a
+      // clash means another page already owns that address. Surface that in
+      // plain language instead of a raw constraint name.
+      if (err.code === '23505') {
+        setSlugError(`Another page already uses /${cleanSlug}. Pick a different address.`)
+        setError(null)
+      } else {
+        setError(err.message)
+      }
+      return
+    }
+    setSlugError(normalised ? `Saved as “${cleanSlug}”.` : null)
     setDirty(false)
     setSavedAt(new Date())
   }
+
+  // Guard against losing unsaved work on tab close / reload.
+  useEffect(() => {
+    if (!dirty) return
+    const handler = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+      e.returnValue = ''
+    }
+    window.addEventListener('beforeunload', handler)
+    return () => window.removeEventListener('beforeunload', handler)
+  }, [dirty])
 
   if (loading) {
     return (
@@ -291,75 +335,105 @@ export default function AdminPageBuilder() {
 
           {/* Inspector */}
           <div className="space-y-5 xl:sticky xl:top-24">
-            {selected ? (
-              <>
-                <Card
-                  icon={SECTION_BLOCK_ICONS[selected.type]}
-                  title={`${SECTION_META[selected.type]?.label ?? 'Block'} settings`}
-                  description={SECTION_META[selected.type]?.description}
-                >
-                  <div className="mb-4 flex items-center justify-between rounded-lg bg-cream-50 px-3 py-2">
-                    <p className="text-xs text-ink-700">
-                      Editing block <span className="font-semibold text-ink-900">{iOf(sections, selected.id) + 1}</span> of{' '}
-                      {sections.length}
-                    </p>
-                    <span className="text-[10px] font-medium uppercase tracking-wide text-ink-700/50">
-                      {selected.type}
-                    </span>
-                  </div>
-                  <SectionEditor section={selected} onChange={patchSelected} />
-                  <div className="mt-5 flex items-center gap-2 border-t border-ink-900/10 pt-4">
-                    <Button variant="secondary" icon="copy" onClick={() => duplicateSection(selected.id)}>
-                      Duplicate
-                    </Button>
-                    <Button variant="ghost" icon="trash" onClick={() => removeSection(selected.id)}>
-                      Remove block
-                    </Button>
-                  </div>
-                </Card>
-              </>
-            ) : (
-              <Card title="Page settings" description="How this page appears on your site." icon="globe">
-                <div className="space-y-4">
-                  <Field label="Page address (URL)" hint="Like /about. Letters, numbers and dashes only.">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-sm text-ink-700/50">/</span>
-                      <input
-                        value={slug}
-                        onChange={(e) => {
-                          setSlug(e.target.value)
-                          markDirty()
-                        }}
-                        className={inputClass}
-                      />
-                    </div>
-                  </Field>
-                  <Field
-                    label="Short description"
-                    hint="One sentence shown by Google when people search. Optional, but recommended."
-                  >
-                    <textarea
-                      value={meta}
+            {/* Page settings is ALWAYS rendered. It used to be an either/or
+                with the block settings, which made the Published toggle and the
+                slug field unreachable as soon as any block was selected — and
+                the first block is auto-selected on load, so a new page could
+                never be published from the builder. */}
+            <Card title="Page settings" description="How this page appears on your site." icon="globe">
+              <div className="space-y-4">
+                <Field label="Page address (URL)" hint="Like /about. Letters, numbers and dashes only.">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-sm text-ink-700/50">/</span>
+                    <input
+                      value={slug}
                       onChange={(e) => {
-                        setMeta(e.target.value)
+                        setSlug(e.target.value)
                         markDirty()
                       }}
-                      rows={2}
                       className={inputClass}
                     />
-                  </Field>
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-ink-900">
-                      Published
-                      <span className="block text-xs text-ink-700/70">Visitors can see this page.</span>
-                    </span>
-                    <Toggle checked={published} onChange={(v) => { setPublished(v); markDirty() }} />
                   </div>
-                  <p className="rounded-lg bg-brand-50 px-3 py-2.5 text-xs leading-relaxed text-brand-700">
-                    Tip: click a block on the left to edit it. Click{' '}
-                    <span className="font-semibold">Add Block</span> to insert new content.
+                </Field>
+                {slugError && (
+                  <p className="-mt-2 flex items-center gap-1.5 text-xs text-red-600">
+                    <Icon name="warning" className="h-3.5 w-3.5" />
+                    {slugError}
                   </p>
+                )}
+                <Field
+                  label="Short description"
+                  hint="One sentence shown by Google when people search. Optional, but recommended.">
+                  <textarea
+                    value={meta}
+                    onChange={(e) => {
+                      setMeta(e.target.value)
+                      markDirty()
+                    }}
+                    rows={2}
+                    className={inputClass}
+                  />
+                </Field>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-ink-900">
+                    Published
+                    <span className="block text-xs text-ink-700/70">Visitors can see this page.</span>
+                  </span>
+                  <Toggle checked={published} onChange={(v) => { setPublished(v); markDirty() }} />
                 </div>
+                {!published && (
+                  <p className="flex items-start gap-1.5 rounded-lg bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-800">
+                    <Icon name="warning" className="mt-px h-3.5 w-3.5 shrink-0" />
+                    <span>
+                      This page is a <strong>draft</strong>. It is hidden from visitors and returns “page not found”
+                      at <span className="font-mono">/{slug || '…'}</span> until you turn this on and hit Save.
+                    </span>
+                  </p>
+                )}
+                {published && (
+                  <p className="rounded-lg bg-brand-50 px-3 py-2.5 text-xs leading-relaxed text-brand-700">
+                    Live at <span className="font-mono font-semibold">/{slug || '…'}</span> — hit Save to publish your
+                    latest changes.
+                  </p>
+                )}
+              </div>
+            </Card>
+
+            {selected && (
+              <Card
+                icon={SECTION_BLOCK_ICONS[selected.type]}
+                title={`${SECTION_META[selected.type]?.label ?? 'Block'} settings`}
+                description={SECTION_META[selected.type]?.description}
+              >
+                <div className="mb-4 flex items-center justify-between rounded-lg bg-cream-50 px-3 py-2">
+                  <p className="text-xs text-ink-700">
+                    Editing block <span className="font-semibold text-ink-900">{iOf(sections, selected.id) + 1}</span> of{' '}
+                    {sections.length}
+                  </p>
+                  <span className="text-[10px] font-medium uppercase tracking-wide text-ink-700/50">
+                    {selected.type}
+                  </span>
+                </div>
+                <SectionEditor section={selected} onChange={patchSelected} />
+                <div className="mt-5 flex items-center gap-2 border-t border-ink-900/10 pt-4">
+                  <Button variant="secondary" icon="copy" onClick={() => duplicateSection(selected.id)}>
+                    Duplicate
+                  </Button>
+                  <Button variant="ghost" icon="trash" onClick={() => removeSection(selected.id)}>
+                    Remove block
+                  </Button>
+                </div>
+              </Card>
+            )}
+
+            {sections.length === 0 && (
+              <Card title="Getting started" description="Build your page in a few steps." icon="sparkles">
+                <ul className="space-y-2 text-sm text-ink-700">
+                  <li>1. Add a block with the <strong>Add Block</strong> button.</li>
+                  <li>2. Click a block to edit its text, image, and buttons.</li>
+                  <li>3. Use <strong>Page settings</strong> above to set the URL and turn on Published.</li>
+                  <li>4. Hit <strong>Save</strong> to push it to the live site.</li>
+                </ul>
               </Card>
             )}
           </div>

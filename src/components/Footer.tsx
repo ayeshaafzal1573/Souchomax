@@ -45,7 +45,12 @@ export function Footer() {
         )}
       </div>
 
-      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-12 sm:px-6 md:grid-cols-4 lg:px-8">
+      {/* Column count is data-driven (the admin can add or remove columns in
+          /admin/site), so auto-fit wraps rather than overflowing the row.
+          2-up on phones via grid-cols-2, then fluid above `sm`. */}
+      <div
+        className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-12 sm:grid-cols-[repeat(auto-fit,minmax(170px,1fr))] sm:px-6 lg:px-8"
+      >
         {columns.map((col) => (
           <div key={col.title}>
             <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-brand-200">{col.title}</h3>

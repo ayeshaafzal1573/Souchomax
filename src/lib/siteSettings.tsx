@@ -3,6 +3,18 @@ import type { ReactNode } from 'react'
 import { supabase, supabaseConfigured } from './supabaseClient'
 import type { FooterColumn, NavLinkItem, SiteSettings } from '@/types/builder'
 import { WHATSAPP_NUMBER, CONTACT_EMAIL, FACEBOOK_URL, INSTAGRAM_URL } from './config'
+import { SUBCATEGORIES } from './subCategories'
+
+/**
+ * Sub-category deep-links, generated from the registry rather than hand-listed
+ * so a new sub-category can never exist without a matching footer link.
+ * Split across two columns to keep the footer from becoming one tall list.
+ */
+const SUB_CATEGORY_LINKS: { to: string; label: string }[] = Object.values(SUBCATEGORIES).map((sc) => ({
+  to: `/${sc.slug}`,
+  label: sc.name,
+}))
+const SUB_LINKS_HALF = Math.ceil(SUB_CATEGORY_LINKS.length / 2)
 
 // Fallbacks exactly matching the pre-builder hard-coded values, so the site
 // still looks right before the migration is applied or if Supabase is down.
@@ -36,6 +48,14 @@ const FALLBACK_SETTINGS: SiteSettings = {
         { to: '/shop/signs-banners', label: 'Signs & Banners' },
         { to: '/shop/embroidery', label: 'Embroidery' },
       ],
+    },
+    {
+      title: 'Products',
+      links: SUB_CATEGORY_LINKS.slice(0, SUB_LINKS_HALF),
+    },
+    {
+      title: 'More Products',
+      links: SUB_CATEGORY_LINKS.slice(SUB_LINKS_HALF),
     },
     {
       title: 'Services',

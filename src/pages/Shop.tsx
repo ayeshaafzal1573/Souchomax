@@ -3,6 +3,7 @@ import { useParams, useSearchParams, Link } from 'react-router-dom'
 import { useProducts, type SortOption } from '@/hooks/useProducts'
 import { useCategories } from '@/hooks/useCategories'
 import { ProductCard } from '@/components/ProductCard'
+import { SUBCATEGORY_GROUPS } from '@/lib/subCategories'
 
 const SORT_LABELS: Record<SortOption, string> = {
   default: 'Default sorting',
@@ -36,6 +37,13 @@ export default function Shop() {
   })
 
   const activeCategory = categories.find((c) => c.slug === categorySlug)
+
+  // Sub-category pages for the active category, so every product listing page
+  // deep-links into the matching landing pages.
+  const subCategories = useMemo(
+    () => (activeCategory ? SUBCATEGORY_GROUPS.find((g) => g.parentSlug === activeCategory.slug)?.items ?? [] : []),
+    [activeCategory],
+  )
 
   const customizableOnly = searchParams.get('customizable') === '1'
 
@@ -81,6 +89,33 @@ export default function Shop() {
         />
       </div>
 
+      {/* Product landing pages for this category — the main path from a
+          category listing into its sub-categories. */}
+      {subCategories.length > 0 && (
+        <section className="mt-8">
+          <h2 className="font-display text-lg font-semibold text-ink-900">
+            {activeCategory?.name} by product
+          </h2>
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {subCategories.map((sc) => (
+              <Link
+                key={sc.slug}
+                to={`/${sc.slug}`}
+                className="group flex items-center gap-4 rounded-2xl border border-ink-900/10 bg-cream-50 p-4 transition-colors hover:border-brand-500/50"
+              >
+                <img src={sc.image} alt="" aria-hidden className="h-14 w-14 shrink-0 rounded-xl bg-white object-contain" />
+                <span className="min-w-0">
+                  <span className="block font-display text-sm font-bold text-ink-900 group-hover:text-brand-600">
+                    {sc.name}
+                  </span>
+                  <span className="mt-0.5 block truncate text-xs text-ink-700/75">{sc.tagline}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[220px_1fr]">
         {/* Sidebar */}
         <aside className="space-y-8">
@@ -89,16 +124,31 @@ export default function Shop() {
             <ul className="space-y-2 text-sm">
               {categories.map((c) => (
                 <li key={c.id}>
-                  <a
-                    href={`/shop/${c.slug}`}
+                  <Link
+                    to={`/shop/${c.slug}`}
                     className={`hover:text-brand-600 ${c.slug === categorySlug ? 'font-semibold text-brand-600' : 'text-ink-700'}`}
                   >
                     {c.name}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
           </div>
+
+          {subCategories.length > 0 && (
+            <div>
+              <h3 className="mb-3 font-semibold text-ink-900">Browse By Product</h3>
+              <ul className="space-y-2 text-sm">
+                {subCategories.map((sc) => (
+                  <li key={sc.slug}>
+                    <Link to={`/${sc.slug}`} className="text-ink-700 hover:text-brand-600">
+                      {sc.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {materialOptions.length > 0 && (
             <div>

@@ -29,7 +29,8 @@ import Terms from '@/pages/Terms'
 import Privacy from '@/pages/Privacy'
 import ShippingReturns from '@/pages/ShippingReturns'
 import NotFound from '@/pages/NotFound'
-import DynamicPage, { DynamicOrLegacy } from '@/pages/DynamicPage'
+import SlugRoute from '@/pages/SlugRoute'
+import { DynamicOrLegacy } from '@/pages/DynamicPage'
 import Login from '@/pages/Login'
 import Signup from '@/pages/Signup'
 import ForgotPassword from '@/pages/ForgotPassword'
@@ -100,8 +101,10 @@ export default function App() {
           }
         />
 
-        {/* Content pages built in the admin panel (see /admin/pages) */}
-        <Route path=":slug" element={<DynamicPage />} />
+        {/* Sub-category pages and content pages built in the admin panel
+            (see /admin/pages). SlugRoute prefers a published CMS page, then a
+            registered sub-category, then the 404. */}
+        <Route path=":slug" element={<SlugRoute />} />
         <Route path="*" element={<NotFound />} />
       </Route>
 
