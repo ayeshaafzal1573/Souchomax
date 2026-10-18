@@ -31,6 +31,7 @@ import ShippingReturns from '@/pages/ShippingReturns'
 import NotFound from '@/pages/NotFound'
 import SlugRoute from '@/pages/SlugRoute'
 import { DynamicOrLegacy } from '@/pages/DynamicPage'
+import TradeShowBannersToronto from '@/pages/seo/TradeShowBannersToronto'
 import Login from '@/pages/Login'
 import Signup from '@/pages/Signup'
 import ForgotPassword from '@/pages/ForgotPassword'
@@ -48,6 +49,7 @@ const AdminQuoteRequests = lazy(() => import('@/pages/admin/QuoteRequests'))
 const AdminCustomers = lazy(() => import('@/pages/admin/Customers'))
 const AdminBundles = lazy(() => import('@/pages/admin/Bundles'))
 const AdminTestimonials = lazy(() => import('@/pages/admin/Testimonials'))
+const AdminCategories = lazy(() => import('@/pages/admin/Categories'))
 const AdminSiteSettings = lazy(() => import('@/pages/admin/Site'))
 const AdminPages = lazy(() => import('@/pages/admin/Pages'))
 const AdminPageBuilder = lazy(() => import('@/pages/admin/PageBuilder'))
@@ -85,6 +87,7 @@ export default function App() {
         <Route path="promotional-products-toronto" element={<DynamicOrLegacy slug="promotional-products-toronto" legacy={<PromotionalProductsToronto />} />} />
         <Route path="web-design-toronto" element={<DynamicOrLegacy slug="web-design-toronto" legacy={<WebDesignToronto />} />} />
         <Route path="seo-services-toronto" element={<DynamicOrLegacy slug="seo-services-toronto" legacy={<SeoServicesToronto />} />} />
+        <Route path="trade-show-banners-toronto" element={<DynamicOrLegacy slug="trade-show-banners-toronto" legacy={<TradeShowBannersToronto />} />} />
         <Route path="terms" element={<DynamicOrLegacy slug="terms" legacy={<Terms />} />} />
         <Route path="privacy" element={<DynamicOrLegacy slug="privacy" legacy={<Privacy />} />} />
         <Route path="shipping-returns" element={<DynamicOrLegacy slug="shipping-returns" legacy={<ShippingReturns />} />} />
@@ -153,6 +156,14 @@ export default function App() {
         element={
           <ProtectedRoute requireAdmin>
             <AdminBundles />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="admin/categories"
+        element={
+          <ProtectedRoute requireAdmin>
+            <AdminCategories />
           </ProtectedRoute>
         }
       />

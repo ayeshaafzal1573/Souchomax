@@ -1,8 +1,15 @@
 User-agent: *
-Allow: /
-Disallow: /admin
-Disallow: /account
 Disallow: /cart
 Disallow: /checkout
+Disallow: /account
+Disallow: /admin
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /compare
+
+# Do not block CSS, JavaScript or image files.
+# Pages to remove from Google use a noindex tag (set in the app), not robots.txt.
 
 Sitemap: https://www.sochmaxkreative.com/sitemap.xml

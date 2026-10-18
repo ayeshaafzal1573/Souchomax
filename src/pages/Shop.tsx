@@ -4,6 +4,10 @@ import { useProducts, type SortOption } from '@/hooks/useProducts'
 import { useCategories } from '@/hooks/useCategories'
 import { ProductCard } from '@/components/ProductCard'
 import { SUBCATEGORY_GROUPS } from '@/lib/subCategories'
+import { usePageMeta } from '@/hooks/usePageMeta'
+import { SHOP_META, breadcrumbLd } from '@/lib/seo'
+import { CATEGORY_INTROS } from '@/lib/categoryContent'
+import { SITE_NAME } from '@/lib/config'
 
 const SORT_LABELS: Record<SortOption, string> = {
   default: 'Default sorting',
@@ -54,6 +58,32 @@ export default function Shop() {
       ),
     [products, query, customizableOnly],
   )
+
+  // Title/description from the SEO audit. Categories without an audited entry
+  // fall back to their own name/description once the category has loaded.
+  const audited = categorySlug ? SHOP_META.categories[categorySlug] : SHOP_META.index
+  const metaTitle = customizableOnly
+    ? `Upload Your Design | ${SITE_NAME}`
+    : audited?.title ?? (activeCategory ? `${activeCategory.name} | ${SITE_NAME}` : null)
+  const metaDescription = customizableOnly
+    ? 'Pick a product, upload your artwork and customize it online.'
+    : audited?.description ??
+      (activeCategory ? activeCategory.description ?? `Shop ${activeCategory.name.toLowerCase()} from ${SITE_NAME}.` : null)
+  usePageMeta(metaTitle, metaDescription, {
+    jsonLd: breadcrumbLd(
+      categorySlug && activeCategory
+        ? [
+            { name: 'Home', path: '/' },
+            { name: 'Shop', path: '/shop' },
+            { name: activeCategory.name, path: `/shop/${categorySlug}` },
+          ]
+        : [
+            { name: 'Home', path: '/' },
+            { name: 'Shop', path: '/shop' },
+          ],
+    ),
+  })
+  const intro = categorySlug && !customizableOnly ? CATEGORY_INTROS[categorySlug] : undefined
 
   const materialOptions = useMemo(
     () => Array.from(new Set(products.flatMap((p) => (p.variants ?? []).map((v) => v.material).filter(Boolean)))) as string[],
@@ -223,7 +253,7 @@ export default function Shop() {
           </div>
 
           {loading ? (
-            <p className="text-ink-700">Loading products…</p>
+            <p className="min-h-[40vh] text-ink-700">Loading products…</p>
           ) : visibleProducts.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-ink-900/15 py-16 text-center">
               <p className="text-ink-900">No products found{query ? ` for "${query}"` : ''}.</p>
@@ -241,6 +271,26 @@ export default function Shop() {
                 <ProductCard key={p.id} product={p} />
               ))}
             </div>
+          )}
+
+          {intro && (
+            <section className="mt-12 border-t border-ink-900/10 pt-10">
+              <h2 className="font-display text-2xl font-semibold text-ink-900">{intro.heading}</h2>
+              <div className="mt-4 space-y-4 text-ink-700">
+                {intro.paragraphs.map((para) => (
+                  <p key={para.slice(0, 24)}>{para}</p>
+                ))}
+                {categorySlug === 'signs-banners' && (
+                  <p>
+                    Planning a booth? See our{' '}
+                    <Link to="/trade-show-banners-toronto" className="font-medium text-brand-600 hover:underline">
+                      trade show banners and displays
+                    </Link>{' '}
+                    page.
+                  </p>
+                )}
+              </div>
+            </section>
           )}
         </div>
       </div>

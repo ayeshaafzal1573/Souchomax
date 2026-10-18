@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { supabase, supabaseConfigured } from './supabaseClient'
 import { useLiveRefresh } from './liveData'
 import type { FooterColumn, NavLinkItem, SiteSettings } from '@/types/builder'
-import { WHATSAPP_NUMBER, CONTACT_EMAIL, FACEBOOK_URL, INSTAGRAM_URL } from './config'
+import { WHATSAPP_NUMBER, CONTACT_EMAIL, FACEBOOK_URL, INSTAGRAM_URL, PHONE_DISPLAY } from './config'
 import { SUBCATEGORIES } from './subCategories'
 
 /**
@@ -94,7 +94,7 @@ const FALLBACK_SETTINGS: SiteSettings = {
     { to: '/seo-services-toronto', label: 'SEO Services Toronto' },
   ],
   contact_email: CONTACT_EMAIL,
-  contact_phone: '(647) 241-6156',
+  contact_phone: PHONE_DISPLAY,
   contact_whatsapp: WHATSAPP_NUMBER,
   contact_address: 'Toronto, Ontario, Canada',
   colors: { primary: '#b8860b' },

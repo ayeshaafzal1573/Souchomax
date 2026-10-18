@@ -6,6 +6,9 @@ import { useAuth } from '@/hooks/useAuth'
 import { resolveUnitPrice, nextTierMessage, applyDiscount } from '@/lib/pricing'
 import { FaqAccordion } from '@/components/FaqAccordion'
 import { GENERAL_FAQS } from '@/pages/Faqs'
+import { usePageMeta } from '@/hooks/usePageMeta'
+import { absoluteUrl, breadcrumbLd, clip, productTitle } from '@/lib/seo'
+import { SITE_NAME } from '@/lib/config'
 
 const FEATURES = [
   'Premium quality materials',
@@ -44,7 +47,48 @@ export default function ProductDetail() {
       (!materials.length || v.material === material),
   )
 
-  if (loading) return <div className="mx-auto max-w-7xl px-4 py-16 text-ink-700">Loading…</div>
+  // Title, description, Product + BreadcrumbList structured data. Reviews are
+  // deliberately not marked up: Google ignores self-served testimonials.
+  const metaImage = product?.image_url ?? product?.images?.[0]?.url ?? null
+  const inStock = variants.length === 0 || variants.some((v) => v.stock_qty > 0)
+  usePageMeta(
+    product ? productTitle(product.name) : null,
+    product
+      ? clip(
+          product.description ||
+            `Custom ${product.name} from ${SITE_NAME} in Toronto. Bulk pricing and free design help. Upload your design and order online.`,
+        )
+      : null,
+    {
+      jsonLd: product
+        ? [
+            {
+              '@context': 'https://schema.org',
+              '@type': 'Product',
+              name: product.name,
+              description: product.description || undefined,
+              image: metaImage ? [metaImage.startsWith('/') ? absoluteUrl(metaImage) : metaImage] : undefined,
+              brand: { '@type': 'Brand', name: SITE_NAME },
+              offers: {
+                '@type': 'Offer',
+                url: absoluteUrl(`/product/${product.slug}`),
+                priceCurrency: 'CAD',
+                price: product.base_price.toFixed(2),
+                availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+              },
+            },
+            breadcrumbLd([
+              { name: 'Home', path: '/' },
+              { name: 'Shop', path: '/shop' },
+              ...(product.category ? [{ name: product.category.name, path: `/shop/${product.category.slug}` }] : []),
+              { name: product.name, path: `/product/${product.slug}` },
+            ]),
+          ]
+        : null,
+    },
+  )
+
+  if (loading) return <div className="mx-auto min-h-screen max-w-7xl px-4 py-16 text-ink-700">Loading…</div>
   if (error || !product)
     return (
       <div className="mx-auto max-w-7xl px-4 py-16">
@@ -146,7 +190,7 @@ export default function ProductDetail() {
           </div>
           {gallery.length > 1 && (
             <div className="mt-3 flex gap-2">
-              {gallery.map((url) => (
+              {gallery.map((url, idx) => (
                 <button
                   key={url}
                   onClick={() => setActiveImage(url)}
@@ -154,7 +198,7 @@ export default function ProductDetail() {
                     url === mainImage ? 'border-brand-600' : 'border-transparent'
                   }`}
                 >
-                  <img src={url} alt="" className="h-full w-full object-cover" />
+                  <img src={url} alt={`${product.name} – view ${idx + 1}`} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>

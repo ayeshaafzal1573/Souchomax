@@ -1,5 +1,5 @@
 import { QuoteForm } from '@/components/QuoteForm'
-import { CONTACT_EMAIL, FACEBOOK_URL, INSTAGRAM_URL } from '@/lib/config'
+import { CONTACT_EMAIL, FACEBOOK_URL, INSTAGRAM_URL, PHONE_DISPLAY, PHONE_E164 } from '@/lib/config'
 
 export default function Contact() {
   return (
@@ -15,8 +15,8 @@ export default function Contact() {
       <div className="mt-10 grid grid-cols-1 gap-6 text-sm text-ink-700 sm:grid-cols-3">
         <div>
           <p className="font-semibold text-ink-900">Phone</p>
-          <a href="tel:+16472416156" className="hover:text-brand-600">
-            (647) 241-6156
+          <a href={`tel:${PHONE_E164}`} className="hover:text-brand-600">
+            {PHONE_DISPLAY}
           </a>
         </div>
         <div>

@@ -5,8 +5,58 @@
     <link rel="icon" type="image/png" href="/logo.png" />
     <link rel="apple-touch-icon" href="/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sochmax Kreative — Custom Apparel, Print &amp; Promo Products</title>
-    <meta name="description" content="Custom apparel, print materials and promotional products designed to make your business stand out." />
+    <title>Custom Printing &amp; Apparel in Toronto | Sochmax Kreative</title>
+    <meta name="description" content="Custom t-shirts, hoodies, business cards, banners and promo products for Toronto and GTA businesses. Bulk pricing and free design help. Get a quote." />
+    <meta name="theme-color" content="#b8860b" />
+
+    <!-- Open Graph / Twitter defaults. The canonical link and og:url are set per
+         route in the app (src/hooks/usePageMeta.ts), never statically, so inner
+         pages never claim the homepage as their canonical. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sochmax Kreative" />
+    <meta property="og:title" content="Custom Printing &amp; Apparel in Toronto | Sochmax Kreative" />
+    <meta property="og:description" content="Custom t-shirts, hoodies, business cards, banners and promo products for Toronto and GTA businesses. Bulk pricing and free design help. Get a quote." />
+    <meta property="og:image" content="https://www.sochmaxkreative.com/banner-hero.jpeg" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Site-wide structured data. No streetAddress on purpose: service-area
+         business (hide the address in Google Business Profile instead). -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "LocalBusiness",
+            "@id": "https://www.sochmaxkreative.com/#business",
+            "name": "Sochmax Kreative",
+            "url": "https://www.sochmaxkreative.com/",
+            "logo": "https://www.sochmaxkreative.com/logo.png",
+            "image": "https://www.sochmaxkreative.com/banner-hero.jpeg",
+            "telephone": "+1-647-241-6156",
+            "email": "info@sochmaxkreative.com",
+            "description": "Custom apparel, printing, promotional products, signage and branding for businesses across Toronto and the GTA.",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Toronto",
+              "addressRegion": "ON",
+              "addressCountry": "CA"
+            },
+            "areaServed": ["Toronto", "Greater Toronto Area"],
+            "priceRange": "$$",
+            "sameAs": [
+              "https://www.instagram.com/sochmaxkreative"
+            ]
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://www.sochmaxkreative.com/#organization",
+            "name": "Sochmax Kreative",
+            "url": "https://www.sochmaxkreative.com/",
+            "logo": "https://www.sochmaxkreative.com/logo.png"
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

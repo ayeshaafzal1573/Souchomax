@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import { Icon } from '@/components/admin/icons'
 import { useAuth } from '@/hooks/useAuth'
+import { useRobots } from '@/hooks/usePageMeta'
 import { Badge } from '@/components/admin/ui'
 
 interface NavItem {
@@ -26,6 +27,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
     items: [
       { to: '/admin/products', label: 'Products', icon: 'package' },
       { to: '/admin/bundles', label: 'Bundles & Packages', icon: 'gift' },
+      { to: '/admin/categories', label: 'Categories', icon: 'pages' },
     ],
   },
   {
@@ -56,6 +58,7 @@ function BrandMark() {
 
 export function AdminLayout({ children }: { children: ReactNode }) {
   const { profile, signOut } = useAuth()
+  useRobots('noindex, nofollow')
 
   return (
     <div className="min-h-screen bg-[#f0f0f1]">

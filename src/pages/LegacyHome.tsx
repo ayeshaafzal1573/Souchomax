@@ -3,6 +3,7 @@ import { QuoteForm } from '@/components/QuoteForm'
 import { Eyebrow } from '@/components/Eyebrow'
 import { ProductCard } from '@/components/ProductCard'
 import { Testimonials } from '@/components/Testimonials'
+import { HomeIntro, HOME_H1, HOME_TAGLINE } from '@/components/HomeSeo'
 import { useProducts } from '@/hooks/useProducts'
 
 const TRUST_LINE = [
@@ -126,11 +127,11 @@ export default function LegacyHome() {
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:px-8 lg:py-24">
           <div>
             <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-brand-200">
-              Custom Solutions For A Brighter Tomorrow
+              {HOME_TAGLINE}
               <span className="h-px w-10 bg-brand-500/50" aria-hidden />
             </p>
             <h1 className="mt-4 font-display text-4xl font-bold leading-tight text-white sm:text-5xl">
-              Print It. Brand It. Grow It.
+              {HOME_H1}
             </h1>
             <p className="mt-5 max-w-md text-white/70">
               Custom apparel, printing, promotional products, signage and branding solutions for businesses,
@@ -190,10 +191,14 @@ export default function LegacyHome() {
               src="/banner-hero.jpeg"
               alt="Sochmax Kreative branded apparel, mugs, business cards and roll-up banner in front of the Toronto skyline"
               className="w-full rounded-2xl"
+              fetchPriority="high"
+              decoding="async"
             />
           </div>
         </div>
       </section>
+
+      <HomeIntro />
 
       {/* Six main categories */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
@@ -212,6 +217,8 @@ export default function LegacyHome() {
                 <img
                   src={cat.image}
                   alt={cat.name}
+                  loading="lazy"
+                  decoding="async"
                   className={
                     cat.fit === 'cover'
                       ? `h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 ${'pos' in cat && cat.pos === 'top' ? 'object-top' : 'object-center'}`
@@ -310,6 +317,8 @@ export default function LegacyHome() {
                   <img
                     src={item.image}
                     alt={item.title}
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
@@ -358,7 +367,7 @@ export default function LegacyHome() {
       {/* We build brand presence */}
       <section className="bg-cream-100">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-24">
-          <img src="/banner-2.png" alt="Sochmax Kreative branded merchandise" className="w-full rounded-2xl" />
+          <img src="/banner-2.png" alt="Sochmax Kreative branded merchandise" className="w-full rounded-2xl" loading="lazy" decoding="async" />
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">More Than Printing</p>
             <h2 className="mt-3 font-display text-3xl font-bold text-ink-900 sm:text-4xl">

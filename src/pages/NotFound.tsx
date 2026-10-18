@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
+import { useRobots } from '@/hooks/usePageMeta'
 
 export default function NotFound() {
+  useRobots('noindex, follow')
   return (
     <div className="mx-auto max-w-lg px-4 py-24 text-center">
       <p className="font-display text-6xl font-bold text-brand-600">404</p>

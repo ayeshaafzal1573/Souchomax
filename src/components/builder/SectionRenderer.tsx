@@ -176,7 +176,7 @@ function HeroSection({ section }: { section: BuilderSection }) {
   if (section.imageAsBackground) {
     return (
       <section className="relative overflow-hidden text-white">
-        {section.imageUrl && <img src={section.imageUrl} alt={section.imageAlt ?? ''} className="absolute inset-0 h-full w-full object-cover" />}
+        {section.imageUrl && <img src={section.imageUrl} alt={section.imageAlt ?? ''} fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover" />}
         <div className="absolute inset-0 bg-ink-900/70" />
         <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
           {section.eyebrow && <p className="text-xs font-medium uppercase tracking-[0.2em] text-white/60">{section.eyebrow}</p>}
@@ -235,7 +235,7 @@ function HeroSection({ section }: { section: BuilderSection }) {
         </div>
         {section.imageUrl && (
           <div>
-            <img src={section.imageUrl} alt={section.imageAlt ?? ''} className="w-full rounded-2xl" />
+            <img fetchPriority="high" decoding="async" src={section.imageUrl} alt={section.imageAlt ?? ''} className="w-full rounded-2xl" />
           </div>
         )}
       </div>
@@ -265,6 +265,8 @@ function CategoriesSection({ section }: { section: BuilderSection }) {
               <img
                 src={cat.image_url ?? ''}
                 alt={cat.name}
+                loading="lazy"
+                decoding="async"
                 className="h-4/5 w-4/5 object-contain transition-transform duration-300 group-hover:scale-105"
               />
             </div>
@@ -319,7 +321,7 @@ function RecentWorkSection({ section }: { section: BuilderSection }) {
           <div key={i} className="group overflow-hidden rounded-2xl border border-ink-900/10 bg-white">
             <div className="aspect-[4/3] overflow-hidden bg-ink-900/5">
               {item.image && (
-                <img src={item.image} alt={item.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                <img src={item.image} alt={item.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
               )}
             </div>
             <div className="p-4">
@@ -389,7 +391,7 @@ function TextImageSection({ section }: { section: BuilderSection }) {
   const imageSide = section.imageSide ?? 'right'
   const image =
     section.imageUrl ? (
-      <img src={section.imageUrl} alt={section.imageAlt ?? ''} className="w-full rounded-2xl" />
+      <img src={section.imageUrl} alt={section.imageAlt ?? ''} loading="lazy" decoding="async" className="w-full rounded-2xl" />
     ) : null
 
   const content = (

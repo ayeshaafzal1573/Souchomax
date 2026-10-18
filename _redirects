@@ -1,0 +1,3 @@
+# Netlify: merge into public/_redirects (keep your existing SPA fallback last)
+https://sochmaxkreative.com/*  https://www.sochmaxkreative.com/:splat  301!
+/*  /app.html  200
