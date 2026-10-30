@@ -66,7 +66,7 @@ async function render(route) {
       document.getElementById('root').setAttribute('data-prerendered', '')
       const s = document.createElement('script')
       s.textContent = `window.__SNAPSHOT__=${JSON.stringify(snap).replace(/</g, '\\u003c')}`
-      document.head.prepend(s)
+      document.body.append(s)
     }, snapshot)
     out.set(route, '<!doctype html>\n' + (await page.evaluate(() => document.documentElement.outerHTML)))
   } catch (e) {
